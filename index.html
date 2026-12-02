@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Bolam nega? ilova prototipi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm and calm; a mother's app
+   IDEA a shipped Telegram mini app for @bolam_nega_bot, clickable
+   PICTURE the phone itself, live screens
+   COLOUR cream ground, terracotta lead, mint support, charcoal ink
+   TYPE Nunito (brand font) throughout
+   LAYOUT laptop: phone left, screen list + notes right; phone: phone first, list below */
+:root{color-scheme:light dark;--page:light-dark(#f3e6d6,#1e1b18);--pink:light-dark(#2b2b2b,#f3e6d6);--muted:light-dark(#6b5d50,#bfb2a4);--chip:light-dark(#fff8ef,#2c2723);--line:light-dark(#e3d3bf,#3a332d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--page);color:var(--pink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding-block:clamp(20px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:900}
+.side p{color:var(--muted);margin:0 0 18px;max-width:52ch}
+.nav{display:grid;gap:8px;margin-bottom:22px}
+.nav button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:700}
+.nav button small{display:block;font-weight:500;color:var(--muted);font-size:13px}
+.nav button[aria-current=true]{border-color:#d9704a;box-shadow:inset 4px 0 0 #d9704a}
+.nav b{width:30px;height:30px;border-radius:9px;background:#d9704a;color:#fff;display:grid;place-items:center;flex:none;font-size:14px}
+.note{font-size:13px;color:var(--muted)}
+/* phone: fixed light app palette */
+.phone{--bg:#fbf3e8;--ink:#2b2b2b;--soft:#7a6b5e;--card:#fff;--terra:#d9704a;--terra2:#f6d9cb;--mint:#8fcfb8;--mint2:#dff2ea;--sun:#f2b84b;--sun2:#fcebc6;--rose:#e07a7a;color-scheme:light;width:100%;max-width:400px;aspect-ratio:9/19;max-height:860px;background:#1d1d1f;border-radius:46px;padding:11px;box-shadow:0 18px 40px -20px rgba(60,30,10,.45);position:sticky;top:16px}
+.scr{background:var(--bg);color:var(--ink);border-radius:36px;height:100%;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sb{display:flex;justify-content:space-between;padding:12px 26px 0;font-size:13px;font-weight:800}
+.tg{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 8px;border-bottom:1px solid #eadccb;font-weight:800;font-size:15px}
+.tg span{color:var(--soft);font-weight:700;font-size:13px}
+.body{flex:1;overflow-y:auto;padding:14px 14px 18px;scrollbar-width:none}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #eadccb;background:#fff;padding:6px 4px 14px}
+.tabs button{all:unset;cursor:pointer;text-align:center;font-size:11px;font-weight:700;color:var(--soft);display:grid;justify-items:center;gap:2px;padding-top:4px}
+.tabs button svg{width:22px;height:22px}
+.tabs button[aria-current=true]{color:var(--terra)}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 0 #eadccb}
+.hi{font-size:22px;font-weight:900;line-height:1.15;margin:2px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--soft);font-size:13px;margin:0}
+.ttl{font-weight:900;font-size:16px;margin:0 0 8px}
+.week{background:var(--terra);color:#fff;border-radius:18px;padding:14px;margin-bottom:12px;display:flex;gap:12px;align-items:center}
+.week svg{flex:none}
+.week small{opacity:.85;font-size:12px;display:block}
+.prog{height:8px;border-radius:9px;background:#f0e4d6;overflow:hidden;margin:6px 0 10px}.prog i{display:block;height:100%;background:var(--mint);border-radius:9px;transition:width .3s}
+.act{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #f2e7da;cursor:pointer}
+.act:first-of-type{border-top:0}
+.th{width:54px;height:54px;border-radius:14px;flex:none;display:grid;place-items:center;position:relative}
+.th svg{width:34px;height:34px}
+.act b{display:block;font-size:14px;line-height:1.25}
+.act em{font-style:normal;font-size:12px;color:var(--soft)}
+.tick{margin-left:auto;width:26px;height:26px;border-radius:50%;border:2px solid #e2d3c2;flex:none;display:grid;place-items:center;color:#fff;font-size:14px}
+.done .tick{background:var(--mint);border-color:var(--mint)}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:20px;padding:2px 8px;margin-right:4px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini div{background:var(--mint2);border-radius:14px;padding:10px}
+.mini b{display:block;font-size:18px}
+.mini small{font-size:12px;color:var(--soft)}
+.area{margin-bottom:14px}
+.area header{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+.scale{position:relative;height:10px;border-radius:9px;margin:8px 0 4px;background:linear-gradient(90deg,var(--sun2) 0 33%,var(--mint2) 33% 66%,#d8ecf7 66%)}
+.scale i{position:absolute;top:-4px;width:18px;height:18px;border-radius:50%;border:3px solid #fff;transform:translateX(-50%);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--soft)}
+.btn{all:unset;cursor:pointer;display:block;text-align:center;background:var(--terra);color:#fff;font-weight:800;border-radius:14px;padding:12px;margin-top:8px}
+.btn.alt{background:#fff;color:var(--terra);border:2px solid var(--terra);padding:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.alert{background:var(--sun2);border-radius:14px;padding:12px;font-size:13px;margin-bottom:12px}
+.q{font-size:20px;font-weight:900;line-height:1.25;margin:16px 0 6px;text-align:center}
+.qa{display:grid;gap:8px;margin-top:18px}
+.qa button{all:unset;cursor:pointer;text-align:center;border-radius:14px;padding:13px;font-weight:800;background:#fff;border:2px solid #eadccb}
+.qa button:first-child{background:var(--mint);border-color:var(--mint)}
+.trk{display:flex;align-items:center;gap:12px}
+.trk .th{width:44px;height:44px}
+.trk b{display:block;font-size:15px}
+.plus{all:unset;margin-left:auto;cursor:pointer;width:34px;height:34px;border-radius:50%;background:var(--terra);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:800;flex:none}
+.bars{display:flex;align-items:flex-end;gap:8px;height:90px;margin-top:8px}
+.bars div{flex:1;display:grid;justify-items:center;gap:4px;font-size:11px;color:var(--soft);height:100%;align-content:end}
+.bars i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:#b9a6e0}
+.bars div:last-child i{background:var(--terra)}
+.log{font-size:13px;margin:0;padding:0;list-style:none}.log li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid #f2e7da}
+.course{display:flex;gap:12px;align-items:center}
+.course .th{width:64px;height:64px}
+.lock{font-size:12px;font-weight:800;color:var(--terra)}
+.search{background:#fff;border-radius:14px;padding:11px 14px;color:var(--soft);font-size:14px;margin-bottom:10px}
+.chips{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.chips span{background:#fff;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700}.chips span:first-child{background:var(--terra);color:#fff}
+.hs{display:grid;grid-auto-flow:column;grid-auto-columns:118px;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.hs>div{scroll-snap-align:start;cursor:pointer}
+.hs .th{width:118px;height:84px;border-radius:14px}
+.hs b{display:block;font-size:13px;line-height:1.2;margin-top:6px}
+.video{height:190px;border-radius:18px;display:grid;place-items:center;position:relative;margin-bottom:12px;overflow:hidden}
+.play{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;position:absolute}
+.steps{margin:0;padding-left:20px;font-size:14px}.steps li{margin-bottom:6px}
+.back{all:unset;cursor:pointer;font-weight:800;color:var(--terra);font-size:14px;margin-bottom:8px;display:inline-block}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{position:relative;top:0;margin:0 auto}.side{order:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:560px){html,body{height:100%}.wrap{display:block;padding:0;max-width:none;height:100%}.side{display:none}.phone{max-width:none;aspect-ratio:auto;max-height:none;height:100%;border-radius:0;padding:0;box-shadow:none;position:relative;top:0}.scr{border-radius:0}.sb,.tg{display:none}.body{padding-top:16px}.tabs{padding-bottom:max(14px,env(safe-area-inset-bottom))}}
+body{margin:0}
+</style>
+</head><body>
+
+<div class="wrap">
+  <div class="phone"><div class="scr">
+    <div class="sb"><span>9:41</span><span>●●● 82%</span></div>
+    <div class="tg"><span>✕ Yopish</span>Bolam nega?<span>⋯</span></div>
+    <div class="body" id="view"></div>
+    <nav class="tabs" id="tabs"></nav>
+  </div></div>
+
+  <div class="side">
+    <h1>Bolam nega? ilovasi</h1>
+    <p>Telegram ichida ochiladigan ilovaning birinchi ko'rinishi. Ekranlar bosiladi: faoliyatni belgilang, testni topshiring, trackerga yozuv qo'shing.</p>
+    <div class="nav" id="nav"></div>
+    <p class="note">Hammasi namuna: bola ismi, raqamlar va narx misol uchun. Videolar keyin qo'shiladi. Ko'nikmalar CDC va WHO ma'lumotlariga asoslanadi.</p>
+  </div>
+</div>
+
+<script>
+{
+const ic={
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+ grow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ trk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
+ crs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M10 9l5 2.5-5 2.5z"/></svg>',
+ lib:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'};
+const baby=(c)=>`<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="13" fill="#fde3cf" stroke="#2b2b2b" stroke-width="2"/><path d="M20 9c-3 0-4 3-2 4s3-1 2-3" fill="none" stroke="#2b2b2b" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="22" r="1.6" fill="#2b2b2b"/><circle cx="24.5" cy="22" r="1.6" fill="#2b2b2b"/><path d="M16.5 27q3.5 3 7 0" fill="none" stroke="#2b2b2b" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="26" r="2" fill="${c}" opacity=".6"/><circle cx="28" cy="26" r="2" fill="${c}" opacity=".6"/></svg>`;
+const AREAS={h:['Harakat','#f6d9cb','#d9704a'],a:['Aql','#dff2ea','#3f9c7c'],n:['Nutq','#fcebc6','#c98a12'],t:["His-tuyg'u",'#f3dbe6','#b8507a']};
+const tag=k=>`<span class="tag" style="background:${AREAS[k][1]};color:${AREAS[k][2]}">${AREAS[k][0]}</span>`;
+const th=(k,s='')=>`<div class="th" style="background:${AREAS[k][1]};${s}">${baby(AREAS[k][2])}</div>`;
+const acts=[
+ {id:'yon',k:'h',t:"Yon tomonga o'yinchoq",m:'3 daqiqa',age:'3-5 oy',goal:"Bola o'yinchoqqa qo'l cho'zib, yonga burilishni o'rganadi. Bu ag'darilishning birinchi qadami.",skill:"Ag'darilish",steps:["Bolani gilamga chalqancha yotqizing.","Rangli o'yinchoqni uning bir yoniga, qo'li yetmaydigan joyga qo'ying.","O'yinchoqni sekin silkiting, bola qarab, qo'lini cho'zsin.","Keyin ikkinchi tomonda takrorlang."],mat:"Rangli o'yinchoq yoki shaqildoq"},
+ {id:'aa',k:'n',t:'"A-a, u-u" suhbati',m:'2 daqiqa',age:'2-4 oy',goal:"Tovushlaringizni takrorlash orqali bola gaplashish navbatini o'rganadi.",skill:"G'o'ldirash",steps:["Bolaga yuzma-yuz o'tiring.","U tovush chiqarsa, xuddi shunday takrorlang.","Pauza qiling, uning javobini kuting.","Yangi tovush qo'shing: \"ba\", \"ma\"."],mat:"Hech narsa kerak emas"},
+ {id:'koz',k:'t',t:'Ko\'zgu oldida salom',m:'3 daqiqa',age:'3-6 oy',goal:"Bola yuzlarga qiziqadi, kulish va his-tuyg'ularni ko'rsatishni o'rganadi.",skill:"Bog'lanish",steps:["Bolani tizzangizga o'tqazib, ko'zguga qarating.","Ko'zgudagi aksiga salom bering.","Kuling, qosh qoqing, uning reaksiyasini kuting."],mat:"Sindirib bo'lmaydigan ko'zgu"},
+ {id:'shaq',k:'a',t:'Shaqildoqni kuzatish',m:'2 daqiqa',age:'2-4 oy',goal:"Ko'z bilan kuzatish va tovush qayerdan kelayotganini topish.",skill:"Ko'z bilan kuzatish",steps:["Shaqildoqni bolaning ko'zi oldida 30 sm masofada ushlang.","Sekin chapga, keyin o'ngga olib boring.","Bir yonda ko'rsatmasdan silkiting, u boshini bursinmi?"],mat:"Shaqildoq"}];
+let done=new Set(['shaq']),tab='bugun',sub=null,qi=0,ans=[],logs=[['Emizish','13:10'],['Uyqu','11:30-12:45'],['Taglik','10:50']];
+const Q=[
+ {k:'n',q:"Unli tovushlar chiqaradi (a, e, u)",a:'odatda 2-4 oyda'},
+ {k:'n',q:"Siz gapirsangiz, javoban tovush chiqaradi",a:'odatda 3-4 oyda'},
+ {k:'h',q:"Qornida yotganda boshini tik ko'taradi",a:'odatda 3-4 oyda'},
+ {k:'a',q:"O'yinchoqni ko'zi bilan kuzatadi",a:'odatda 2-3 oyda'},
+ {k:'t',q:"Sizni ko'rganda o'zi jilmayadi",a:'odatda 2-3 oyda'}];
+const T={
+ bugun(){const n=done.size;return `
+  <p class="sub">Salom, onajon!</p><p class="hi">Oysha bugun 14 haftalik</p><p class="sub" style="margin-bottom:12px">Shu hafta e'tibor: nutq va ag'darilish</p>
+  <div class="week"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fff" opacity=".2"/><path d="M14 26q8 8 16 0M16 18h.1M28 18h.1" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><div><small>Haftalik video</small><b>Bolam nega tilini chiqaradi?</b></div></div>
+  <div class="card"><p class="ttl">Bugungi reja</p><div class="prog"><i style="width:${n/acts.length*100}%"></i></div><p class="sub" style="margin-top:-4px">${n}/${acts.length} bajarildi · Nutq uchun 2 ta qo'shimcha</p>
+  ${acts.map(a=>`<div class="act ${done.has(a.id)?'done':''}" data-open="${a.id}">${th(a.k)}<div><b>${a.t}</b>${tag(a.k)}<em>${a.m}</em></div><span class="tick" data-tick="${a.id}">${done.has(a.id)?'✓':''}</span></div>`).join('')}</div>
+  <div class="card"><p class="ttl">Tracker</p><div class="mini"><div><small>Oxirgi emizish</small><b>13:10</b><small>2 soat oldin</small></div><div><small>Keyingi uyqu taxminan</small><b>15:40</b><small>uyg'oq: 1 soat 20 daq</small></div></div></div>`},
+ rivoj(){return `
+  <p class="hi">Oyshaning rivojlanishi</p><p class="sub" style="margin-bottom:12px">3 oy · oxirgi test 18-noyabr</p>
+  <div class="alert"><b>Nutqqa biroz ko'proq e'tibor bering.</b> Bu normal holat, har kuni 2 ta mashq tanlab qo'ydik.</div>
+  <div class="card">${[['h',55],['a',60],['n',22],['t',72]].map(([k,v])=>`<div class="area"><header><span>${AREAS[k][0]}</span><span style="color:${v<33?'#c98a12':'#3f9c7c'}">${v<33?'Mashq kerak':v>66?'Oldinda':'Yoshiga mos'}</span></header><div class="scale"><i style="left:${v}%;background:${AREAS[k][2]}"></i></div><div class="lbl"><span>Mashq kerak</span><span>Yoshiga mos</span><span>Oldinda</span></div></div>`).join('')}</div>
+  <div class="card"><p class="ttl">Keyin nima keladi</p><p class="sub">Ag'darilish (4-6 oy), narsani ushlab og'ziga solish, "ba-ba" kabi bo'g'inlar.</p></div>
+  <div class="row2"><button class="btn" data-go="test">Testni yangilash</button><button class="btn alt">PDF hisobot</button></div>`},
+ test(){if(qi>=Q.length){const weak=[...new Set(ans.filter(x=>x.v==='y').map(x=>AREAS[x.k][0]))];return `
+  <button class="back" data-go="rivoj">‹ Orqaga</button><p class="hi">Natija tayyor</p>
+  <div class="card"><p class="ttl">${weak.length?'Mashq kerak: '+weak.join(', '):'Hamma sohada yoshiga mos!'}</p><p class="sub">${weak.length?'Shu soha uchun kunlik rejaga qo\'shimcha videolar qo\'shildi.':'Kunlik reja yoshiga qarab davom etadi.'} 2 haftadan keyin qayta tekshiramiz.</p></div>
+  <button class="btn" data-go="bugun">Kunlik rejani ko'rish</button>`}const q=Q[qi];return `
+  <button class="back" data-go="rivoj">‹ Chiqish</button>
+  <div class="prog"><i style="width:${qi/Q.length*100}%"></i></div><p class="sub">${qi+1} / ${Q.length} savol · ${AREAS[q.k][0]}</p>
+  <div style="display:grid;place-items:center;margin-top:18px">${th(q.k,'width:110px;height:110px;border-radius:30px')}</div>
+  <p class="q">${q.q}</p><p class="sub" style="text-align:center">${q.a}</p>
+  <div class="qa"><button data-a="h">Ha, qiladi</button><button data-a="y">Hali yo'q</button><button data-a="b">Bilmayman</button></div>`},
+ tracker(){const wk=[13.5,14.2,12.8,15,13.9,14.6,14.1];return `
+  <p class="hi">Tracker</p><p class="sub" style="margin-bottom:12px">Bir bosishda yozing, ilova keyingi uyqu va ovqat vaqtini taxmin qiladi</p>
+  ${[['Uyqu',"Uyg'oq: 1 soat 20 daq",'#ece6f7','#7a5cc0'],['Emizish / shisha','Oxirgi: 13:10, chap tomon','#fcebc6','#c98a12'],['Taglik','Bugun: 6 marta','#dff2ea','#3f9c7c'],["Bo'y va vazn","62 sm · 6,4 kg (WHO: me'yorda)",'#f6d9cb','#d9704a'],["Qo'shimcha ovqat",'6 oydan boshlanadi','#eee','#999']].map(([n,s,b,c])=>`<div class="card trk"><div class="th" style="background:${b}">${baby(c)}</div><div><b>${n}</b><span class="sub">${s}</span></div><button class="plus" data-log="${n}">+</button></div>`).join('')}
+  <div class="card"><p class="ttl">Bu hafta uyqu (soat)</p><div class="bars">${wk.map((v,i)=>`<div><span>${v}</span><i style="height:${(v-10)/6*70}px"></i>${'DSChPJShY'.match(/D|S|Ch|P|J|Sh|Y/g)[i]}</div>`).join('')}</div><p class="sub" style="margin-top:8px">3 oylik uchun odatiy: 14-17 soat (manba: NSF)</p></div>
+  <div class="card"><p class="ttl">Bugungi yozuvlar</p><ul class="log">${logs.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('')}</ul></div>`},
+ kurs(){return `
+  <p class="hi">Kurslar</p><p class="sub" style="margin-bottom:12px">Shifokor va mutaxassislar tavsiyalari asosida, o'zbek tilida</p>
+  ${[['h','Chaqaloq uyqusi: 0-12 oy','8 dars · 46 daqiqa',1],['n',"Qo'shimcha ovqatni boshlash",'6 dars · 35 daqiqa',0],['t','Emizish oson','5 dars · 28 daqiqa',0]].map(([k,t,s,f])=>`<div class="card course">${th(k)}<div><b>${t}</b><p class="sub">${s}</p><span class="lock">${f?'1-dars bepul':'Premium'}</span></div></div>`).join('')}
+  <div class="card" style="background:var(--terra);color:#fff"><p class="ttl">Premium</p><p style="margin:0;font-size:14px">Barcha faoliyatlar, shaxsiy reja, PDF hisobot va kurslar. Reklamasiz.</p><p style="font-size:22px;font-weight:900;margin:8px 0 0">39 000 so'm / oy</p></div>`},
+ kutub(){return `
+  <p class="hi">Kutubxona</p><div class="search">⌕ Faoliyat, maslahat qidirish</div>
+  <div class="chips"><span>Faoliyatlar</span><span>Qo'llanmalar</span><span>Maqolalar</span></div>
+  <p class="ttl">Oysha yoshiga mos</p><div class="hs">${acts.map(a=>`<div data-open="${a.id}">${th(a.k,'width:118px;height:84px')}<b>${a.t}</b></div>`).join('')}</div>
+  <p class="ttl">Ko'nikma bo'yicha</p><div class="hs">${[['h','Bosh tutish'],['h',"Ag'darilish"],['n',"G'o'ldirash"],['t',"Bog'lanish"],['a',"Narsani ushlash"]].map(([k,t])=>`<div>${th(k,'width:118px;height:84px')}<b>${t}</b></div>`).join('')}</div>
+  <p class="ttl">Uydagi narsalar bilan</p><div class="hs">${[['a','Ro\'molcha o\'yini'],['h','Sochiq valigi'],['n','Qoshiq va kosa'],['t','Ku-ku']].map(([k,t])=>`<div>${th(k,'width:118px;height:84px')}<b>${t}</b></div>`).join('')}</div>`},
+ act(){const a=acts.find(x=>x.id===sub);return `
+  <button class="back" data-go="${prev}">‹ Orqaga</button>
+  <div class="video" style="background:${AREAS[a.k][1]}">${baby(AREAS[a.k][2]).replace('<svg','<svg width="150" height="150"')}<div class="play"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="#d9704a"/></svg></div></div>
+  <p class="hi">${a.t}</p><p class="sub">${a.age} · ${a.m} · ${tag(a.k)}</p>
+  <div class="card" style="margin-top:12px"><p class="ttl">Nega foydali</p><p class="sub" style="color:var(--ink)">${a.goal}</p><p class="sub" style="margin-top:6px">Ko'nikma: <b>${a.skill}</b></p></div>
+  <div class="card"><p class="ttl">Qanday qilinadi</p><ol class="steps">${a.steps.map(s=>`<li>${s}</li>`).join('')}</ol><p class="sub">Kerak: ${a.mat}</p></div>
+  <div class="row2"><button class="btn" data-tick="${a.id}">${done.has(a.id)?'Bajarildi ✓':'Bajardik'}</button><button class="btn alt">Saqlash</button></div>`}};
+const TABS=[['bugun','Bugun','home'],['rivoj','Rivojlanish','grow'],['tracker','Tracker','trk'],['kurs','Kurslar','crs'],['kutub','Kutubxona','lib']];
+const NAV=[['bugun','Bugun','Kunlik reja, yoshga mos faoliyatlar'],['rivoj','Rivojlanish','4 soha shkalasi, zaif joy'],['test','Test','Savollar, natija va tavsiya'],['tracker','Tracker','Uyqu, ovqat, taglik, o\'sish'],['act','Faoliyat sahifasi','Video, qadamlar, Bajardik'],['kurs','Kurslar','Pullik video kurslar'],['kutub','Kutubxona','Yosh va ko\'nikma bo\'yicha']];
+let prev='bugun';
+const view=document.getElementById('view');
+function go(t){if(t==='act'&&!sub)sub='yon';if(t==='test'&&qi>=Q.length){qi=0;ans=[]}if(t!=='act')sub=null;tab=t;render();view.scrollTop=0}
+function render(){view.innerHTML=T[tab]();const main=tab==='test'?'rivoj':tab==='act'?prev:tab;
+ document.getElementById('tabs').innerHTML=TABS.map(([k,l,i])=>`<button data-go="${k}" aria-current="${k===main}">${ic[i]}${l}</button>`).join('');
+ document.getElementById('nav').innerHTML=NAV.map(([k,l,s],i)=>`<button data-go="${k}" aria-current="${k===tab}"><b>${i+1}</b><span>${l}<small>${s}</small></span></button>`).join('')}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-open],[data-tick],[data-a],[data-log]');if(!el)return;
+ if(el.dataset.tick){e.stopPropagation();const id=el.dataset.tick;done.has(id)?done.delete(id):done.add(id);render();return}
+ if(el.dataset.open){prev=tab;sub=el.dataset.open;tab='act';render();view.scrollTop=0;return}
+ if(el.dataset.a){ans.push({k:Q[qi].k,v:el.dataset.a});qi++;render();return}
+ if(el.dataset.log){const d=new Date();logs.unshift([el.dataset.log,d.toTimeString().slice(0,5)]);render();return}
+ if(el.dataset.go)go(el.dataset.go)});
+render();try{const w=window.Telegram&&Telegram.WebApp;if(w){w.ready();w.expand()}}catch(e){}
+}
+</script>
+</body></html>
