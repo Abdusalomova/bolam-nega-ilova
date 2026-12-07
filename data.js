@@ -68,3 +68,28 @@ window.ACTS = [
  ['tanish','t',8,12,"Yangi odam bilan sekin tanishish",3,"Notanishdan qo'rqish normal. Sekin tanishtirish xavfsizlik hissini beradi.",["Bolani quchog'ingizda ushlab turing.","Mehmon avval siz bilan gaplashsin, bolaga darrov qo'l cho'zmasin.","Bola o'zi qiziqsa, o'yinchoq orqali tanishsin."],"Hech narsa kerak emas",['t6','t8']]
 ];
 window.AREAS = {h:["Harakat",'#f6d9cb','#d9704a'],a:["Aql",'#dff2ea','#3f9c7c'],n:["Nutq",'#fcebc6','#c98a12'],t:["His-tuyg'u",'#f3dbe6','#b8507a']};
+
+// Oyma-oy video darslar: [id, oy, nom, qisqa izoh, soha, video fayl, davomiyligi]
+window.LESSONS = [
+  ['01oy-01',1,"1 oylik: jismoniy rivojlanish","Bo'yin, teginish, ovoz va qidirish refleksi",'h','dars-01oy-01',"1:01"],
+  ['01oy-02',1,"1 oylik: aqliy rivojlanish","Naqshlar, ovozingiz va yig'i bilan muloqot",'a','dars-01oy-02',"0:56"],
+  ['01oy-03',1,"1 oylik: nutq rivojlanishi","Yig'i ma'nosi, birinchi tovushlar va javob qaytarish",'n','dars-01oy-03',"1:02"],
+  ['01oy-04',1,"1 oylik: his-tuyg'u rivojlanishi","Yuzlarga qiziqish, ovozingiz va birinchi tabassum",'t','dars-01oy-04',"1:03"],
+  ['01oy-05',1,"Ko'zgu bilan o'yin","Tizzada, qorinda, bilakda va qo'l cho'zish: 4 ta o'yin",'a','dars-01oy-05',"1:00"],
+  ['01oy-06',1,"Yuz ifodalarining kuchi","Tabassum, hayrat, kulgi va ovoz bilan o'yin",'t','dars-01oy-06',"0:56"],
+ ['1oy-01',2,"Qo'llardan devor","Oyoq tirash refleksi: tana sezgisi va oyoq kuchi",'h','dars-1oy-01',"1:18"],
+ ['1oy-02',2,"Qorinda itarilib siljish","Oyoq tirash refleksi bilan oldinga birinchi harakat",'h','dars-1oy-02',"1:23"],
+ ['1oy-03',2,"Tizzada tik turish","Oyoqqa tayanish va qadam refleksi: oyoq sezgisi va kuchi",'h','dars-1oy-03',"1:19"],
+ ['1oy-04',2,"Vannada devorga tirash","Cho'milishda oyoq bilan itarilib suzish: oyoq kuchi va tana sezgisi",'h','dars-1oy-04',"1:10"],
+ ['1oy-05',2,"Oyoq tagida qattiq yuza","Bola o'zi itarib mashq qiladigan joy: oyoq kuchi va 'men qildim' hissi",'h','dars-1oy-05',"1:08"],
+ ['1oy-06',2,"To'rt yuza, to'rt itarish","Kaft, kitob, koptok, sochiq: oyoq tagi sezgisini rivojlantirish",'h','dars-1oy-06',"1:00"],
+  ['1oy-07',2,"Mushtchani ochamiz","Qo'l mushaklarini bo'shashtirish va ushlash refleksi",'h','dars-1oy-07',"1:04"],
+  ['1oy-08',2,"Qo'lda ham, oyoqda ham","Ushlash refleksini kashf qilamiz: lenta, shaqildoq va oyoq tagi",'h','dars-1oy-08',"1:03"],
+  ['1oy-09',2,"Ikki tomonga qarash","Bosh yassilanishining oldini olish: uyqu joyi, o'yinchoq, qorinda yotish",'h','dars-1oy-09',"0:57"],
+];
+
+// Haftalik reyting serveri (Supabase, faqat ochiq "anon" kalit; maxfiy kalit bu yerga QO'YILMAYDI)
+window.LB_CONF = {url: 'https://yolkyihkbjfsnwrshybg.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlvbGt5aWhrYmpmc253cnNoeWJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDg5MTIsImV4cCI6MjExMjIyNDkxMn0.flDWH66hnVvrZMsXtGEoTjJY7mkEcBRvVfllMjFASYs'};
+
+// To'lov: bir martalik, doimiy kirish. Haqiqiy narx serverdagi PRICE sozlamasidan olinadi; bu faqat zaxira qiymat.
+window.PAY_CONF = {price: 250000};
