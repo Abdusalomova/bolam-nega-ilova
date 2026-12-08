@@ -93,3 +93,53 @@ window.LB_CONF = {url: 'https://yolkyihkbjfsnwrshybg.supabase.co', key: 'eyJhbGc
 
 // To'lov: bir martalik, doimiy kirish. Haqiqiy narx serverdagi PRICE sozlamasidan olinadi; bu faqat zaxira qiymat.
 window.PAY_CONF = {price: 250000};
+
+// Video darslar sahifasi uchun: nega foydali, qanday qilinadi, nima kerak, ehtiyot choralari
+// [foydasi, [qadamlar], kerak, [ehtiyot]]
+window.LESSON_INFO = {
+ '01oy-01':["Bola tanasini boshqarishni shu oydan o'rganadi. Qorinda yotish bo'yinni kuchaytiradi, teginish va ovozingiz esa uni tinchlantiradi va siz bilan bog'laydi.",
+  ["Har kuni bola uyg'oq paytda uni qisqa vaqt qorniga yotqizing. Yoqtirmasa, ko'kragingizga yotqizing.","Yengil massaj qiling, teri-teriga quchoqlang.","Yuzingizni yaqin tutib, mayin ovozda gapiring.","Yonog'iga tegib, qidirish refleksini kuzating: boshini burib, og'zini ochadi."],
+  "Gilam, sizning qo'llaringiz va ovozingiz",["Qorinda faqat uyg'oq paytda va siz yonida bo'lganda yotsin.","Uxlatganda doim chalqancha yotqizing."]],
+ '01oy-02':["Bola miyasi ko'rish, eshitish va javob olish orqali o'sadi. Yig'isiga tez javob berish uni erkalatmaydi, aksincha ishonch hissini quradi.",
+  ["Oq-qora rasmli kartani yuzidan 20-30 sm narida ko'rsating.","Kartani sekin u yoqdan bu yoqqa siljiting, ko'zi bilan kuzatsin.","Yonidan mayin gapiring, ovozingiz tomonga qarashini kuting.","Yig'lasa, tez va mehr bilan javob bering."],
+  "Oq-qora rasmli kartalar",["Karta va o'yinchoqlarni uyqu joyida qoldirmang."]],
+ '01oy-03':["Navbatma-navbat 'suhbat' bola miyasida til yo'llarini quradi. Ko'p gaplashilgan bolalar keyinchalik ko'proq so'z biladi.",
+  ["Bola 'a' yoki 'u' desa, jilmayib xuddi shunday javob bering.","Javobdan keyin biroz kuting: bolaga navbat bering.","Yo'rgak almashtirganda, cho'miltirganda nima qilayotganingizni gapirib bering.","Yig'i turlariga e'tibor bering: och, charchagan yoki noqulay."],
+  "Faqat sizning ovozingiz",[]],
+ '01oy-04':["Yuzingiz va ovozingiz bolada xavfsizlik hissini shakllantiradi. Bu keyingi barcha munosabatlarning poydevori.",
+  ["Bolani yuzingizdan 20-30 sm narida tuting.","Ko'zlariga qarab mayin gapiring va jilmaying.","Uning ifodalariga javob bering: u qarasa, siz ham qarang.","Kuniga bir necha marta shunday tinch 'yuzma-yuz' vaqt ajrating."],
+  "Hech narsa kerak emas",["Xavotiringiz bo'lsa, shifokorga ayting."]],
+ '01oy-05':["Ko'zgu ko'rishni rag'batlantiradi, qo'l-ko'z muvofiqligi va tana sezgisini rivojlantiradi. Qorinda yotishni ham qiziqarli qiladi.",
+  ["Tizzangizga tik o'tqazib, ko'zgudan 20-30 sm narida ushlang.","Qorinda yotganda oldiga ko'zgu qo'ying va sekin u yoqdan bu yoqqa siljiting.","Bolani qorni bilan bilagingizga yotqizib, ko'zgu oldida sekin tebrating.","Ko'zgu yoniga rangli o'yinchoq qo'yib, qo'l cho'zishga undang."],
+  "Bolalar uchun sinmaydigan (akril) ko'zgu, rangli o'yinchoq",["Faqat sinmaydigan ko'zgu ishlating.","Yorug'lik yumshoq bo'lsin, ko'zgu ko'zni qamashtirmasin."]],
+ '01oy-06':["Bola his-tuyg'ularni sizning yuzingizdan o'rganadi. Bog'lanish mustahkamlanadi, qo'l-ko'z muvofiqligi rivojlanadi.",
+  ["Bolani yuzingizdan 20-30 sm narida ushlang: quchoqda, ustingizda yoki qorinda yotganda.","Katta tabassum, qosh ko'tarish, kulgi va hayron yuzni navbat bilan ko'rsating.","Ifodaga ovoz qo'shing: kulgi yoki 'voy'.","Bola qo'li bilan yuzingizga tegishiga imkon bering."],
+  "Hech narsa kerak emas",[]],
+ '1oy-01':["Bola o'z tanasini sezishni o'rganadi, oyoq mushaklari kuchayadi. Keyinroq bu mushaklar ag'darilish, emaklash va turish uchun kerak.",
+  ["Bola uyg'oq va tinch paytda qattiqroq joyga chalqancha yotqizing, oyoqlarini yalang qiling.","Ikki kaftingizni oyoq tagiga tekis qo'ying va qimirlatmay ushlang.","Bir necha soniya kuting: bola oyoqlarini to'g'rilab, kaftingizga itaradi.","Qo'llaringizni olib, yana qaytaring va kuting.","Keyin bitta kaftni bitta oyoqqa qo'yib, ikki tomonni solishtiring."],
+  "Faqat sizning qo'llaringiz",["Oyoqni bosmang va tortmang, shunchaki 'devor' bo'lib turing.","Bola itarmasa, majburlamang: keyinroq urinib ko'ring."]],
+ '1oy-02':["Qorinda yotish vaqti uzayadi, bola oyoq bilan itarganda boshini ham ko'taradi. Bu bo'yin va oyoq mushaklarini birga kuchaytiradi.",
+  ["Bolani qornida qattiq, tekis gilamga yotqizing, qo'llarini oldinga chiqaring.","Bolaning oyoq tomoniga o'tiring.","Ikki kaftingizni oyoq tagiga tekis qo'ying va qimirlatmay ushlang.","Bola itarib siljiganda, kaftlaringizni u bilan birga suring.","Bir necha itarishdan keyin to'xtab, dam bering."],
+  "Qattiq gilam, sizning qo'llaringiz",["Yumshoq karavot yoki sirpanchiq adyolda qilmang.","Faqat uyg'oq paytda va yonida bo'lganingizda."]],
+ '1oy-03':["Bola oyoqlarini sezishni o'rganadi, oyoq mushaklari kuchayadi. Qisqa mashq oyoqni qiyshaytirmaydi.",
+  ["Qulay o'tirib, oyoqlaringizni juftlang. Bola oyoqlari yalang bo'lsin.","Bolani yuzi sizga qaragan holda qo'ltig'i ostidan ushlang, barmoqlaringiz bilan boshini qo'llang.","Sekin pastga tushiring, oyoq taglari tizzangizga tegsin va 1-2 soniya kuting.","Bola tiralganda biroz ko'tarib, yana sekin tushiring.","3-4 marta takrorlang, shu paytda gapiring va jilmaying."],
+  "Sizning tizzangiz",["Og'irlikning asosiy qismi qo'lingizda qolsin.","Oyoqlari bukilsa yoki yig'lasa, to'xtating."]],
+ '1oy-04':["Suvda bola yengil bo'ladi va o'z kuchi bilan siljiyotganini sezadi. Oyoq mushaklari kuchayadi.",
+  ["Vannaga sayoz, iliq (taxminan 37°C) suv quying.","Bolani chalqancha yotqizib, boshi va yelkasini bir qo'lingiz bilan ushlang.","Oyoq taglari vanna devoriga tegsin va kuting.","Bola itarib sirpanganda, uni sekin devorga qaytaring.","Cho'milish oxirida 1-2 daqiqa qiling."],
+  "Vanna, iliq suv",["Bolani vannada bir soniya ham yolg'iz qoldirmang.","Kindigi tushmagan bo'lsa, kutib turing.","Titrasa yoki yig'lasa, darhol sochiqqa o'rang."]],
+ '1oy-05':["Bola o'zi mashq qilishni va 'men itardim, nimadir bo'ldi' degan bog'liqlikni o'rganadi. Oyoq kuchi oshadi.",
+  ["Bolani o'yin gilamida chalqancha yotqizing.","Oyoq tomoniga qattiq narsa qo'ying: devor, divan yoni yoki qattiq o'ralgan sochiq.","Bola oyog'ini bukkanda tagi unga tegadigan masofada bo'lsin.","Kuzating: avval tasodifan, keyin ataylab itara boshlaydi.","Xohlasangiz, shitirlaydigan qog'oz qo'ying, itarganda ovoz chiqsin."],
+  "O'yin gilami, qattiq o'ralgan sochiq, shitirlaydigan qog'oz",["Faqat uyg'oq paytda va siz yonida.","Uxlaganda beshikda yostiq, sochiq yoki boshqa narsa bo'lmasin."]],
+ '1oy-06':["Oyoq tagidagi sezgi rivojlanadi: bola qattiq va yumshoqni, silliq va g'adir-budurni farqlaydi. Bu turish va yurishda kerak bo'ladi.",
+  ["Bolani chalqancha yotqizing, oyoqlarini yalang qiling.","Avval kaftingizni oyoq tagiga qo'ying va itarishini kuting.","Keyin navbat bilan qattiq kitob, yumshoq koptok va g'adir-budur sochiqni tuting.","Har birini nomlang: 'bu qattiq', 'bu yumshoq'.","Har bir yuza uchun 2-3 itarish kifoya."],
+  "Qattiq kitob, yumshoq koptok, g'adir-budur sochiq",["Bola charchasa, to'xtating."]],
+ '1oy-07':["Qo'l mushaklari bo'shashadi, kaft sezgir bo'ladi. Bu keyinroq narsalarni ataylab ushlashga tayyorgarlik.",
+  ["Bola tinch va uyg'oq paytda chalqancha yotqizing.","Qo'lining orqasini bilakdan barmoqlarga qarab sekin siypalang: mushtcha ochiladi.","Kaft ichini bosh barmog'ingiz bilan aylantirib uqalang, har bir barmoqchani sekin to'g'rilang.","Barmog'ingizni kaftiga qo'ying, ushlab olsin, keyin qo'l orqasini siypab bo'shating.","Ikkinchi qo'lda takrorlang."],
+  "Faqat sizning qo'llaringiz",["3 oylikdan keyin ham mushtcha doim qattiq yumuq bo'lsa, shifokorga ayting."]],
+ '1oy-08':["Bola refleksdan ataylab ushlashga o'tadi. Teginish va tovush birga sezgilarni rivojlantiradi.",
+  ["Bolani chalqancha yotqizing, tinch va uyg'oq bo'lsin.","Yumshoq lentani kaftiga tekkizib, barmoqlari o'rashini kuzating.","Ingichka dastali shaqildoqni bering, bir necha soniya ushlasin.","Oyoq tagining old qismini barmog'ingiz bilan yengil bosing: oyoq barmoqlari bukiladi.","Har safar nima qilayotganingizni aytib turing."],
+  "Yumshoq lenta yoki ro'molcha, ingichka dastali shaqildoq",["Bola charchasa yoki yig'lasa, to'xtating."]],
+ '1oy-09':["Boshning bir tomoni yassilanib qolishining oldini oladi va bo'yin mushaklarini ikki tomonga teng kuchaytiradi.",
+  ["Uxlatganda doim chalqancha yotqizing, lekin har kecha bosh yo'nalishini almashtiring.","Uyg'oqligida o'yinchoq yoki yuzingizni u kam qaraydigan tomondan ko'rsating.","Kunda bir necha marta, yonida bo'lganingizda, qorniga yotqizing.","Ko'tarib yurganda qo'lingizni almashtirib turing."],
+  "O'yinchoq va sizning ovozingiz",["Bola boshini faqat bir tomonga bursa yoki bosh shakli o'zgarsa, shifokorga ayting."]]
+};
