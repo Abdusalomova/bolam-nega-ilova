@@ -107,6 +107,7 @@ const tg=window.Telegram&&Telegram.WebApp;
 try{tg&&tg.ready();tg&&tg.expand();tg&&tg.setHeaderColor&&tg.setHeaderColor('#fbf3e8');tg&&tg.setBackgroundColor&&tg.setBackgroundColor('#fbf3e8')}catch(e){}
 const inTG=!!(tg&&tg.initData);
 const tgName=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.first_name)||'';
+const LA=id=>{if(String(id).startsWith('L:')){const l=(window.LESSONS||[]).find(x=>x[0]===id.slice(2));return l?{k:l[4]}:null}return null};
 const A=window.AREAS, SK=window.SKILLS.map(([id,k,q,f,t])=>({id,k,q,f,t})), AC=window.ACTS.map(([id,k,f,t,n,m,why,steps,mat,sk])=>({id,k,f,t,n,m,why,steps,mat,sk}));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const haptic=t=>{try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred(t||'light')}catch(e){}};
@@ -196,7 +197,7 @@ function plan(){const r=seeded(today()+(S.profile&&S.profile.dob)),f=focusArea()
 const isDone=id=>(S.done[today()]||[]).includes(id);
 function toggle(id){const d=today();const l=S.done[d]||[],was=l.includes(id);S.done[d]=was?l.filter(x=>x!==id):[...l,id];if(was)(DEL[d]=DEL[d]||[]).push(id);save('done');haptic('medium');const g=S.game;
  if(was){g.acts=Math.max(0,g.acts-1);addPts(-10);save('game');lbPush();return}
- g.acts++;const ks=new Set(S.done[d].map(x=>(AC.find(a=>a.id===x)||{}).k).filter(Boolean));if(ks.size>=4)g.all4=1;
+ g.acts++;const ks=new Set(S.done[d].map(x=>(AC.find(a=>a.id===x)||LA(x)||{}).k).filter(Boolean));if(ks.size>=4)g.all4=1;
  const st=streak();if(st>g.best){g.best=st;if(STREAK_BONUS[st]){addPts(STREAK_BONUS[st]);toast('🔥 '+st+' kun ketma-ket! +'+STREAK_BONUS[st]+' ball',true)}}
  const pl=plan();if(pl.length&&pl.every(a=>S.done[d].includes(a.id))&&!g.bonus[d]){g.bonus[d]=1;addPts(30);toast('💯 Kunlik reja bajarildi! +30 ball',true)}
  award(10,'Mashq bajarildi')}
@@ -271,7 +272,7 @@ function chart(g){const ms=measOk().filter(m=>m[g]),p=S.profile,ageNow=adays(tod
 
 // ---- oylik hisobot ----
 function report(rm){const p=S.profile,days=Object.keys(S.done).filter(d=>d.startsWith(rm)&&(S.done[d]||[]).length).sort();
- const acts=days.reduce((n,d)=>n+S.done[d].length,0),area={h:0,a:0,n:0,t:0};days.forEach(d=>S.done[d].forEach(id=>{const a=AC.find(x=>x.id===id);if(a)area[a.k]++}));
+ const acts=days.reduce((n,d)=>n+S.done[d].length,0),area={h:0,a:0,n:0,t:0};days.forEach(d=>S.done[d].forEach(id=>{const a=AC.find(x=>x.id===id)||LA(id);if(a)area[a.k]++}));
  let best=0,run=0,prev=null;days.forEach(d=>{const t=new Date(d+'T00:00:00');run=prev&&(t-prev)/864e5===1?run+1:1;best=Math.max(best,run);prev=t});
  const les=Object.values(S.game.les||{}).filter(d=>String(d).startsWith(rm)).length;
  const ms=measOk(),inM=ms.filter(m=>m.d.startsWith(rm)),upto=ms.filter(m=>m.d.slice(0,7)<=rm),last=upto[upto.length-1]||null,first=inM[0]||null;
@@ -362,11 +363,16 @@ const V={
   <button class="back" data-les="">‹ Orqaga</button>
   <video class="player" ${SV.pay_on?`data-file="${x[5]}.mp4"`:`src="${x[5]}.mp4"`} poster="${x[5]}.jpg" controls playsinline preload="metadata"></video>
   <p class="hi">${esc(x[2])}</p><p class="sub">${x[1]} oy · ${x[6]} · ${tag(x[4])}</p>
-  <div class="card" style="margin-top:12px"><p class="ttl">Bu dars nima haqida</p><p style="margin:0;font-size:15px">${esc(x[3])}</p></div>`}
+  ${(()=>{const I=(window.LESSON_INFO||{})[x[0]];if(!I)return `<div class="card" style="margin-top:12px"><p class="ttl">Bu dars nima haqida</p><p style="margin:0;font-size:15px">${esc(x[3])}</p></div>`;const [why,st,mat,eh]=I;return `
+  <div class="card" style="margin-top:12px"><p class="ttl">Nega foydali</p><p style="margin:0;font-size:15px">${esc(why)}</p></div>
+  <div class="card"><p class="ttl">Qanday qilinadi</p><ol class="steps">${st.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${mat?`<p class="sub">Kerak: ${esc(mat)}</p>`:''}</div>
+  ${eh&&eh.length?`<div class="alert"><b>Ehtiyot bo'ling</b><ul class="steps" style="margin-top:6px">${eh.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}`})()}
+  <button class="btn" data-tick="L:${x[0]}">${isDone('L:'+x[0])?'Bugun bajarildi ✓':'Bajardik'}</button>
+  <p class="foot">Bajarilgan mashq kunlik seriya, ball va oylik hisobotga qo'shiladi.</p>`}
   const l=L.filter(x=>x[1]===o);return `
   <p class="hi">Video darslar</p><p class="sub" style="margin-bottom:10px">Har oy uchun alohida mashqlar. Videoni ko'ring va bolangiz bilan birga qiling.</p>
   <div class="chips">${[1,2,3].map(n=>`<button data-oy="${n}" aria-pressed="${o===n}">${n} oy</button>`).join('')}</div>
-  <div class="card">${l.length?l.map(x=>`<div class="lsn" data-les="${x[0]}"><img src="${x[5]}.jpg" alt="" loading="lazy"><div><b>${esc(x[2])}${S.game.les[x[0]]?' <span style="color:#3f9c7c">✓</span>':''}</b><em>${x[6]} · ${esc(x[3])}</em></div></div>`).join(''):'<p class="sub">Bu oy uchun darslar tez orada qo\'shiladi.</p>'}</div>`},
+  <div class="card">${l.length?l.map(x=>`<div class="lsn" data-les="${x[0]}"><img src="${x[5]}.jpg" alt="" loading="lazy"><div><b>${esc(x[2])}${S.game.les[x[0]]||isDone('L:'+x[0])?' <span style="color:#3f9c7c">✓</span>':''}</b><em>${x[6]} · ${esc(x[3])}</em></div></div>`).join(''):'<p class="sub">Bu oy uchun darslar tez orada qo\'shiladi.</p>'}</div>`},
  kutub(){const m=ageM(),qq=q.trim().toLowerCase();let l=AC.filter(a=>(filt==='all'||a.k===filt)&&(!qq||a.n.toLowerCase().includes(qq)||a.why.toLowerCase().includes(qq)));
   const fit=l.filter(a=>a.f<=m+.5&&a.t>=m),other=l.filter(a=>!fit.includes(a));return `
   <p class="hi">Mashqlar</p><input class="search" id="sq" type="search" placeholder="Qidirish: ag'darilish, kitob..." value="${esc(q)}">
