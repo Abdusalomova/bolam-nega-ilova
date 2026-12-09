@@ -147,16 +147,16 @@ function switchKid(id){store.set('cur',id);return loadKid(id).then(()=>{pingSoon
 
 // ---- server (Supabase Edge Function "api"): oila, eslatma, to'lov ----
 const API=window.LB_CONF&&window.LB_CONF.url?window.LB_CONF.url+'/functions/v1/api':null;
-const SV={ok:false,me:null,kids:[],pay_on:false,price:(window.PAY_CONF&&window.PAY_CONF.price)||250000,err:''};
+const SV={ok:false,chk:false,access:false,admin:false,acc0:false,me:null,kids:[],pay_on:false,price:(window.PAY_CONF&&window.PAY_CONF.price)||250000,err:''};
 function api(a,o){if(!API||!inTG)return Promise.reject({error:'off'});const K=window.LB_CONF.key;
  return fetch(API,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({a,initData:tg.initData,...(o||{})})}).then(r=>r.json().catch(()=>({})).then(j=>r.ok?j:Promise.reject(j)))}
 const putT={};
 function kidPut(k,v){const kd=curKid();if(!kd||!kd.srv||!SV.ok)return;const kid=kd.srv,id=kd.id;clearTimeout(putT[k]);putT[k]=setTimeout(()=>{api('put',{kid,key:k,val:v}).then(j=>{
  const sk=SV.kids.find(x=>x.id===kid);if(sk){sk.data=sk.data||{};sk.data[k]=j.val}
  if(CUR===id&&['done','logs','meas','agg'].includes(k)){S[k]=j.val;store.set(kkey(k,id),j.val);if(!['setup'].includes(tab))render()}}).catch(()=>{})},1200)}
-function srvInit(){if(!API||!inTG)return Promise.resolve();return api('me').then(j=>{SV.ok=true;SV.err='';SV.me=j.me;SV.kids=j.kids||[];SV.pay_on=!!j.pay_on;if(j.prices&&j.prices.toliq)SV.price=j.prices.toliq.amount;
+function srvInit(){if(!API||!inTG)return Promise.resolve();return api('me').then(j=>{SV.ok=true;SV.chk=true;SV.err='';SV.me=j.me;SV.access=!!j.access;SV.admin=!!j.admin;store.set('acc',SV.access?1:0);SV.kids=j.kids||[];SV.pay_on=!!j.pay_on;if(j.prices&&j.prices.toliq)SV.price=j.prices.toliq.amount;
  if(j.me){REM={on:j.me.rem_on!==false,hour:j.me.rem_hour??10,streak:j.me.streak_on!==false};store.set('rem',REM)}
- return syncKids()}).then(()=>{pingSoon();render()}).catch(e=>{SV.err=(e&&e.error)||'net';render()})}
+ return syncKids()}).then(()=>{pingSoon();render()}).catch(e=>{SV.chk=true;SV.err=(e&&e.error)||'net';render()})}
 function syncKids(){
  SV.kids.forEach(sk=>{const pr=(sk.data&&sk.data.profile)||{};let k=KIDS.find(x=>x.srv===sk.id);
   if(!k){k={id:'s'+sk.id.slice(0,8),srv:sk.id,name:pr.name||'Bola',dob:pr.dob||today(),prem:pr.prem||0,sex:pr.sex||''};KIDS.push(k)}
@@ -168,7 +168,9 @@ function syncKids(){
 let pingT=0;
 function pingSoon(){if(!SV.ok||!S.profile)return;clearTimeout(pingT);pingT=setTimeout(()=>{const ds=Object.keys(S.done).filter(d=>(S.done[d]||[]).length).sort();
  api('ping',{p:{tz:-new Date().getTimezoneOffset(),kid:S.profile.name,streak:streak(),plan_n:plan().length,last_day:ds[ds.length-1]||'',last_test:S.testDate||''}}).catch(()=>{})},2000)}
-const PAID=()=>!SV.pay_on||!!(SV.me&&SV.me.sub_until&&new Date(SV.me.sub_until)>new Date());
+// Ilova qulflangan: faqat server ruxsat bergan (to'lagan, kirish kodi, admin, oila a'zosi) Telegram foydalanuvchilari kiradi.
+// Server javob bermasa, oldingi ruxsat eslab qolinadi (videolar baribir faqat server orqali ochiladi).
+const PAID=()=>inTG&&(SV.access||(!SV.ok&&SV.chk&&SV.acc0));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SV.ok)srvInit()});
 
 // ---- age & scoring ----
@@ -253,6 +255,12 @@ function zinfo(g,z){if(z<-2)return['#c0533a',g==='w'?"Me'yordan past. Bolalar sh
 const measOk=()=>{const dead=S.meas.filter(m=>m.x).map(m=>JSON.stringify({...m,x:undefined}));return S.meas.filter(m=>!m.x&&!dead.includes(JSON.stringify(m))).sort((a,b)=>a.d.localeCompare(b.d))};
 function zOf(m,g){const v=m[g];if(!v||!S.profile.sex)return null;const days=adays(m.d);if(days>730)return null;const l=lms(g,days);return l?zof(l,v):null}
 let gsel='w',repM='',famCode=null,famErr='',kidMode='';
+const ADM={newc:[],list:null,paid:0,imp:'',err:''};
+function admLoad(){api('kodlar').then(j=>{ADM.list=j.codes;ADM.paid=j.paid;if(tab==='admin')render()}).catch(x=>{ADM.err='Kodlar yuklanmadi: '+((x&&x.error)||'');if(tab==='admin')render()})}
+function admImport(){const fs=[...new Set((window.LESSONS||[]).map(x=>x[5]+'.mp4'))];ADM.imp='Tekshirilmoqda...';render();
+ api('ombor').then(j=>{const have=new Set(j.files||[]),todo=fs.filter(f=>!have.has(f));let i=0,bad=[];
+  const next=()=>{if(i>=todo.length){ADM.imp=`Tayyor: ${fs.length-bad.length} ta video yopiq omborda.`+(bad.length?' Xato: '+bad.join(', '):'');render();return}
+   const f=todo[i++];ADM.imp=`Ko'chirilmoqda ${i}/${todo.length}: ${f}`;render();api('import',{file:f}).catch(()=>bad.push(f)).then(next)};next()}).catch(x=>{ADM.imp='Xato: '+((x&&x.error)||'');render()})}
 function chart(g){const ms=measOk().filter(m=>m[g]),p=S.profile,ageNow=adays(today())/30.4375;
  const X=Math.min(24,Math.max(3,Math.ceil(Math.max(ageNow,...ms.map(m=>adays(m.d)/30.4375))+1)));
  const W=340,H=230,l=34,r=8,t=10,b=26,zs=[-1.88,-1.04,0,1.04,1.88];
@@ -361,7 +369,7 @@ const V={
  dars(){const L=window.LESSONS||[],m=Math.max(1,Math.min(3,Math.floor(ageM())+1)),o=doy||m;
   if(les){const x=L.find(l=>l[0]===les);return `
   <button class="back" data-les="">‹ Orqaga</button>
-  <video class="player" ${SV.pay_on?`data-file="${x[5]}.mp4"`:`src="${x[5]}.mp4"`} poster="${x[5]}.jpg" controls playsinline preload="metadata"></video>
+  <video class="player" data-file="${x[5]}.mp4" poster="${x[5]}.jpg" controls playsinline preload="metadata"></video>
   <p class="hi">${esc(x[2])}</p><p class="sub">${x[1]} oy · ${x[6]} · ${tag(x[4])}</p>
   ${(()=>{const I=(window.LESSON_INFO||{})[x[0]];if(!I)return `<div class="card" style="margin-top:12px"><p class="ttl">Bu dars nima haqida</p><p style="margin:0;font-size:15px">${esc(x[3])}</p></div>`;const [why,st,mat,eh]=I;return `
   <div class="card" style="margin-top:12px"><p class="ttl">Nega foydali</p><p style="margin:0;font-size:15px">${esc(why)}</p></div>
@@ -407,7 +415,8 @@ const V={
   <button class="back" data-go="bugun">‹ Orqaga</button><p class="hi">Bolalar va sozlamalar</p>
   <div class="card" style="margin-top:12px"><p class="ttl">Bolalar</p>${KIDS.map(k=>`<div class="kid ${k.id===CUR?'on':''}" data-kid="${k.id}"><span class="dot"></span><div><b>${esc(k.name)}</b><span class="sub">${k.dob?esc(k.dob):''}${k.srv?' · 👨‍👩‍👧 oila bilan':''}</span></div></div>`).join('')}
   <button class="btn alt" data-kidadd="1">+ Yana bola qo'shish</button><button class="btn alt" data-go="setup">${esc(S.profile.name)} profilini tahrirlash</button></div>
-  <div class="card"><p class="ttl">Oila a'zolari</p>${fam}${famErr?`<p class="sub" style="color:#c0533a">${esc(famErr)}</p>`:''}</div>
+  ${SV.admin?`<button class="btn alt" data-go="admin">🔑 Admin: kirish kodlari</button>`:''}
+   <div class="card"><p class="ttl">Oila a'zolari</p>${fam}${famErr?`<p class="sub" style="color:#c0533a">${esc(famErr)}</p>`:''}</div>
   ${SV.ok?`<form class="card" id="jf"><p class="ttl">Taklif kodi bilan qo'shilish</p><p class="sub">Boshqa oila a'zosi bolani siz bilan ulashgan bo'lsa.</p><input id="jc" maxlength="6" placeholder="Kod" style="text-transform:uppercase;margin-top:8px"><button class="btn alt" type="submit" style="width:100%">Qo'shilish</button></form>`:''}
   <div class="card"><p class="ttl">Bot eslatmalari</p>${SV.ok?`
    <label class="sw" style="margin:0"><span>Kunlik mashq eslatmasi</span><input type="checkbox" id="ron" ${REM.on?'checked':''}></label>
@@ -435,13 +444,31 @@ const V={
   ${r.feeds||r.sleep||r.diap?`<div class="card"><p class="ttl">Kunlik o'rtacha (tracker)</p>${r.feeds?`<p style="margin:4px 0">Emizish: ${r.feeds.toFixed(1)} marta</p>`:''}${r.diap?`<p style="margin:4px 0">Taglik: ${r.diap.toFixed(1)} marta</p>`:''}${r.sleep?`<p style="margin:4px 0">Yozilgan uyqu: ${r.sleep.toFixed(1)} soat</p>`:''}</div>`:''}
   ${r.test?`<div class="alert" style="background:var(--mint2)">🧠 Bu oyda rivojlanish testi topshirildi (${esc(r.test)}).</div>`:''}
   <button class="btn" data-rep="img">🖼 Rasm qilib ulashish</button><button class="btn alt" data-rep="txt">Telegramda matn bilan ulashish</button>`},
- tolov(){const pr=SV.price.toLocaleString('ru-RU').replace(/,/g,' ');return `
+ tolov(){const pr=SV.price.toLocaleString('ru-RU').replace(/,/g,' '),ct=(window.PAY_CONF&&window.PAY_CONF.contact)||'';
+  if(!inTG)return `<div class="card" style="margin-top:30vh;text-align:center"><p class="hi">Bolam nega? ilovasi</p><p class="sub">Ilova faqat Telegram'da, @bolam_nega_bot ichida ochiladi.</p><a class="btn" href="https://t.me/bolam_nega_bot">Botni ochish</a></div>`;
+  if(!SV.chk)return '<p class="sub" style="text-align:center;margin-top:40vh">Yuklanmoqda...</p>';
+  if(!SV.ok)return `<div class="card" style="margin-top:30vh;text-align:center"><p class="ttl">Server bilan bog'lanib bo'lmadi</p><p class="sub">Internetni tekshirib, qayta urinib ko'ring.</p><button class="btn" data-retry="1">Qayta urinish</button></div>`;
+  return `
   <p class="hi" style="margin-top:8px">Bolam nega? ilovasi</p><p class="sub">0-12 oylik bolalar uchun to'liq rivojlanish dasturi</p>
   <div class="card" style="margin-top:14px"><div class="price">${pr} so'm</div><p class="sub">Bir marta to'lov. Obuna yo'q, ilova doim siz bilan.</p>
   <ul class="steps ok" style="margin-top:12px"><li>Har oy uchun video darslar</li><li>Har kuni bolangiz yoshiga mos mashqlar</li><li>Rivojlanish testi va tavsiyalar</li><li>O'sish grafigi (JSST me'yorlari)</li><li>Tracker, oylik hisobot, bot eslatmalari</li><li>Oila a'zolari bilan birga kuzatish</li></ul></div>
-  <button class="btn" data-pay="payme">Payme orqali to'lash</button><button class="btn alt" data-pay="click">Click orqali to'lash</button>
+  ${SV.pay_on?`<button class="btn" data-pay="payme">Payme orqali to'lash</button><button class="btn alt" data-pay="click">Click orqali to'lash</button>`:''}
+  <form class="card" id="kf" style="margin-top:12px"><p class="ttl">Kirish kodi</p><p class="sub">Xarid qilganingizda berilgan kirish kodini yoki oila a'zongiz yuborgan taklif kodini kiriting.</p>
+  <input id="kc" maxlength="8" placeholder="Kod" autocomplete="off" style="text-transform:uppercase;margin-top:8px;letter-spacing:.12em"><button class="btn" type="submit">Kirish</button></form>
   ${famErr?`<p class="sub" style="color:#c0533a;text-align:center">${esc(famErr)}</p>`:''}
-  <p class="foot">To'lovdan keyin ilovaga qayting. Kirish avtomatik ochiladi.</p>`},
+  ${ct?`<a class="btn alt" href="${esc(ct)}" target="_blank" rel="noopener">Kod olish uchun bizga yozing</a>`:''}
+  <p class="foot">${SV.pay_on?"To'lovdan keyin ilovaga qayting. Kirish avtomatik ochiladi.":"Ilova pullik. Kirish faqat kod bilan ochiladi."}</p>`},
+ admin(){const st=ADM;return `
+  <button class="back" data-go="bolalar">‹ Orqaga</button><p class="hi">Admin: kirish kodlari</p>
+  <div class="card" style="margin-top:12px"><p class="ttl">Yangi kod</p><p class="sub">Har bir kod bir kishiga, bir marta. Kod kiritgan odam ilovaga doimiy kiradi. Oila a'zolari alohida kod talab qilmaydi (taklif kodi orqali qo'shiladi).</p>
+   <label for="an">Izoh (kimga)</label><input id="an" maxlength="80" placeholder="Masalan: Malika, Click 09.12">
+   <label for="ak">Nechta</label><select id="ak">${[1,2,3,5,10,20].map(n=>`<option>${n}</option>`).join('')}</select>
+   <button class="btn" data-adm="gen">Kod yaratish</button>
+   ${st.newc.length?`<div style="margin-top:10px">${st.newc.map(c=>`<div class="code" style="font-size:26px">${c}</div>`).join('')}<button class="btn alt" data-adm="send">Telegramda yuborish</button></div>`:''}</div>
+  <div class="card"><p class="ttl">Kodlar</p>${st.list?`<p class="sub">Kirish huquqi borlar: ${st.paid} ta</p><ul class="log">${st.list.map(c=>`<li><span><b>${esc(c.code)}</b> ${esc(c.note||'')}<br><span class="sub">${c.used_by?'✓ '+esc(c.used_name||String(c.used_by))+', '+esc((c.used_at||'').slice(0,10)):'ishlatilmagan'}</span></span></li>`).join('')}</ul>`:'<p class="sub">Yuklanmoqda...</p>'}</div>
+  <div class="card"><p class="ttl">Videolarni himoyalash</p><p class="sub">Video darslarni yopiq omborga ko'chiradi. Shundan keyin videolar faqat ruxsati borlarga ochiladi.</p>
+   <button class="btn alt" data-adm="imp">Yopiq omborga ko'chirish</button>${st.imp?`<p class="sub">${esc(st.imp)}</p>`:''}</div>
+  ${st.err?`<p class="sub" style="color:#c0533a">${esc(st.err)}</p>`:''}`},
  act(){const a=AC.find(x=>x.id===sub);const sk=SK.filter(s=>a.sk.includes(s.id));return `
   <button class="back" data-go="${prev}">‹ Orqaga</button>
   <div class="video" style="background:${A[a.k][1]}">${baby(A[a.k][2]).replace('<svg','<svg width="140" height="140"')}<span>Video tez orada</span></div>
@@ -451,18 +478,21 @@ const V={
   <div class="card"><p class="ttl">Qaysi ko'nikmaga yordam beradi</p><ul class="steps">${sk.map(s=>`<li>${esc(s.q)}</li>`).join('')}</ul></div>
   <button class="btn" data-tick="${a.id}">${isDone(a.id)?'Bajarildi ✓':'Bajardik'}</button>`}};
 
-const PARENT=()=>({test:'rivoj',act:prev,yutuq:'bugun',bolalar:'bugun',osish:'tracker',hisobot:'rivoj',setup:'bolalar'});
-function render(){if(!S.profile&&tab!=='setup')tab='setup';
- if(S.profile&&!PAID()&&tab!=='setup')tab='tolov';if(tab==='tolov'&&PAID())tab='bugun';
+const PARENT=()=>({admin:'bolalar',test:'rivoj',act:prev,yutuq:'bugun',bolalar:'bugun',osish:'tracker',hisobot:'rivoj',setup:'bolalar'});
+function render(){if(!PAID())tab='tolov';else{if(tab==='admin'&&!SV.admin)tab='bugun';if(!S.profile&&tab!=='setup'&&tab!=='admin')tab='setup';if(tab==='tolov')tab=S.profile?'bugun':'setup'}
  view.innerHTML=V[tab]();
  const main=tab==='setup'?'bugun':tab==='act'?prev:({test:'rivoj',yutuq:'bugun',bolalar:'bugun',osish:'tracker',hisobot:'rivoj'})[tab]||tab;
- document.getElementById('tabs').hidden=tab==='setup'||tab==='test'||tab==='tolov';
+ document.getElementById('tabs').hidden=tab==='setup'||tab==='test'||tab==='tolov'||tab==='admin';
  document.getElementById('tabs').innerHTML=TABS.map(([k,l,i])=>`<button data-go="${k}" aria-current="${k===main}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ic[i]}</svg>${l}</button>`).join('');
- try{if(tg&&tg.BackButton){(['act','test','yutuq','bolalar','osish','hisobot'].includes(tab)||les||(tab==='setup'&&S.profile))?tg.BackButton.show():tg.BackButton.hide()}}catch(e){}
+ try{if(tg&&tg.BackButton){(['act','test','yutuq','bolalar','osish','hisobot','admin'].includes(tab)||les||(tab==='setup'&&S.profile))?tg.BackButton.show():tg.BackButton.hide()}}catch(e){}
  const sq=document.getElementById('sq');if(sq){sq.oninput=()=>{q=sq.value;const p=sq.selectionStart;render();const n=document.getElementById('sq');n.focus();n.setSelectionRange(p,p)}}
  const pf=document.getElementById('pf');if(pf)pf.onsubmit=e=>{e.preventDefault();const np={name:document.getElementById('nm').value.trim(),dob:document.getElementById('dob').value,prem:+document.getElementById('pr').value,sex:document.getElementById('sx').value};
   if(kidMode==='add'||!KIDS.length){const id=KIDS.length?'k'+Date.now().toString(36):'k1';kidMode='';CUR=id;S.profile=np;applyKid({});save('profile');store.set('cur',id);go('bugun');return}
   S.profile=np;save('profile');go('bugun')};
+ const kf=document.getElementById('kf');if(kf)kf.onsubmit=e=>{e.preventDefault();const c=document.getElementById('kc').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');famErr='';
+  if(c.length!==8&&c.length!==6){famErr='Kod 8 (kirish) yoki 6 (oila taklifi) belgidan iborat.';render();return}
+  const b=kf.querySelector('button');b.disabled=true;b.textContent='Tekshirilmoqda...';
+  (c.length===8?api('redeem',{code:c}):api('join',{code:c})).then(()=>srvInit()).then(()=>{if(PAID()){toast('Xush kelibsiz! Ilova ochildi.',true);go(S.profile?'bugun':'setup')}else{famErr='Kod qabul qilindi, lekin kirish ochilmadi. Bizga yozing.';render()}}).catch(()=>{famErr='Kod topilmadi yoki allaqachon ishlatilgan.';render()})};
  const jf=document.getElementById('jf');if(jf)jf.onsubmit=e=>{e.preventDefault();const c=document.getElementById('jc').value.trim().toUpperCase();if(c.length<6)return;famErr='';
   if(!SV.ok){famErr='Kod bilan qo\'shilish Telegram ichida ishlaydi.';render();return}
   api('join',{code:c}).then(j=>{SV.kids=SV.kids.filter(k=>!j.kids.some(x=>x.id===k.id)).concat(j.kids);return syncKids().then(()=>{const k=KIDS.find(x=>x.srv===j.kids[0].id);return switchKid(k.id)})}).then(()=>toast('Oilaga qo\'shildingiz!',true)).catch(()=>{famErr='Kod topilmadi yoki muddati o\'tgan.';render()})};
@@ -472,14 +502,19 @@ function render(){if(!S.profile&&tab!=='setup')tab='setup';
   S.meas.push(m);save('meas');const g=S.game,t0=today();g.logs++;g.trk[t0]=(g.trk[t0]||0)+1;if(g.trk[t0]<=10)award(2,'O\'lchov');else save('game');render()};
  const ron=document.getElementById('ron');if(ron){const upd=()=>{REM={on:ron.checked,hour:+document.getElementById('rh').value,streak:document.getElementById('rst').checked};store.set('rem',REM);api('remind',{r:{...REM,tz:-new Date().getTimezoneOffset()}}).then(()=>toast('Saqlandi')).catch(()=>{})};
   ['ron','rh','rst'].forEach(i=>document.getElementById(i).onchange=upd)}
- const vp=view.querySelector('video.player');if(vp&&vp.dataset.file)api('video',{file:vp.dataset.file}).then(j=>{vp.src=j.url}).catch(()=>{});if(vp&&les){const id=les;vp.ontimeupdate=()=>{if(vp.duration&&vp.currentTime/vp.duration>.8&&!S.game.les[id]){S.game.les[id]=today();award(20,"Video dars ko'rildi")}}}
+ const vp=view.querySelector('video.player');if(vp&&vp.dataset.file)api('video',{file:vp.dataset.file}).then(j=>{vp.src=j.url}).catch(()=>{const n=document.createElement('p');n.className='sub';n.textContent="Videoni yuklab bo'lmadi. Internetni tekshirib, qayta oching.";vp.after(n)});if(vp&&les){const id=les;vp.ontimeupdate=()=>{if(vp.duration&&vp.currentTime/vp.duration>.8&&!S.game.les[id]){S.game.les[id]=today();award(20,"Video dars ko'rildi")}}}
  const lbf=document.getElementById('lbf');if(lbf)lbf.onsubmit=e=>{e.preventDefault();S.game.name=document.getElementById('lbn').value.trim().slice(0,20);S.game.lb=true;save('game');lbPush();lbRows=null;setTimeout(()=>{lbRows=null;lbLoad()},2500);render()};
 }
 function addLog(t,v){const d=new Date(),h=d.toTimeString().slice(0,5);const e={d:today(),h,t};
  let sl=0;if(t==='uyqu'){const l=[...S.logs].reverse().find(x=>x.t==='uyqu');e.e=l&&l.e==='start'?'end':'start';if(e.e==='end'){const a=new Date(l.d+'T'+l.h),b=new Date(e.d+'T'+h);sl=Math.round((b-a)/6e4);if(sl<0||sl>960)sl=0}}if(v)e.v=v;S.logs.push(e);save('logs');
  const ag=S.agg[e.d]||[0,0,0];if(t==='emizish')ag[0]++;if(t==='taglik')ag[1]++;ag[2]+=sl;S.agg[e.d]=ag;save('agg');haptic();const g=S.game,t0=today();g.logs++;g.trk[t0]=(g.trk[t0]||0)+1;if(g.trk[t0]<=10)award(2,'Tracker');else{checkBadges();save('game')}render()}
-function go(t){les=null;if(t==='test'){qlist=testItems();qi=0}if(t!=='act')sub=null;tab=t;render();view.scrollTop=0}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-open],[data-tick],[data-a],[data-log],[data-f],[data-oy],[data-les],[data-ys],[data-lbx],[data-kid],[data-kidadd],[data-fam],[data-famx],[data-sex],[data-gi],[data-mdel],[data-rm],[data-rep],[data-pay]');if(!el)return;
+function go(t){les=null;if(t==='admin'){ADM.newc=[];ADM.list=null;admLoad()}if(t==='test'){qlist=testItems();qi=0}if(t!=='act')sub=null;tab=t;render();view.scrollTop=0}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-open],[data-tick],[data-a],[data-log],[data-f],[data-oy],[data-les],[data-ys],[data-lbx],[data-kid],[data-kidadd],[data-fam],[data-famx],[data-sex],[data-gi],[data-mdel],[data-rm],[data-rep],[data-pay],[data-retry],[data-adm]');if(!el)return;
+ if(el.dataset.retry){SV.chk=false;render();srvInit();return}
+ if(el.dataset.adm){const f=el.dataset.adm;ADM.err='';
+  if(f==='gen'){el.disabled=true;api('kod_yarat',{n:+document.getElementById('ak').value,note:document.getElementById('an').value.trim()}).then(j=>{ADM.newc=j.codes;admLoad();render()}).catch(x=>{ADM.err='Yaratib bo\'lmadi: '+((x&&x.error)||'');render()});return}
+  if(f==='send'){shareText(`Bolam nega? ilovasiga kirish kodingiz: ${ADM.newc.join(', ')}\n@bolam_nega_bot ni oching, "Ilova" tugmasini bosing va kodni kiriting.`);return}
+  if(f==='imp'){admImport();return}return}
  if(el.dataset.kid){if(el.dataset.kid!==CUR){famCode=null;famErr='';switchKid(el.dataset.kid)}return}
  if(el.dataset.kidadd){kidMode='add';tab='setup';render();view.scrollTop=0;return}
  if(el.dataset.sex){S.profile.sex=el.dataset.sex;save('profile');render();return}
@@ -509,10 +544,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data
  if(el.dataset.go)go(el.dataset.go)});
 try{tg&&tg.BackButton&&tg.BackButton.onClick(()=>{if(les){les=null;render();return}if(tab==='setup')kidMode='';go(PARENT()[tab]||'bugun')})}catch(e){}
 view.innerHTML='<p class="sub" style="text-align:center;margin-top:40vh">Yuklanmoqda...</p>';
-store.get(['profile','kids','cur','game','rem']).then(v=>{const p=k=>{try{return v[k]?JSON.parse(v[k]):null}catch(e){return null}};
+store.get(['profile','kids','cur','game','rem','acc']).then(v=>{const p=k=>{try{return v[k]?JSON.parse(v[k]):null}catch(e){return null}};SV.acc0=p('acc')===1;
  KIDS=p('kids')||[];const old=p('profile');if(!KIDS.length&&old)KIDS=[{id:'k1',...old}];CUR=p('cur')||(KIDS[0]&&KIDS[0].id)||'k1';if(KIDS.length&&!KIDS.find(k=>k.id===CUR))CUR=KIDS[0].id;
  S.game={...G0,...(p('game')||{})};REM={...REM,...(p('rem')||{})};if(old&&!p('kids'))kidsStore();
- return loadKid(CUR)}).then(()=>{tab=S.profile?'bugun':'setup';render();srvInit()});
+ return loadKid(CUR)}).then(()=>{tab=S.profile?'bugun':'setup';render();if(inTG)srvInit()});
 }
 </script>
 </body></html>
