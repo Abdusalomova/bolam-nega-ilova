@@ -177,7 +177,7 @@ function syncKids(){
 let pingT=0;
 function pingSoon(){if(!SV.ok||!S.profile)return;clearTimeout(pingT);pingT=setTimeout(()=>{const ds=Object.keys(S.done).filter(d=>(S.done[d]||[]).length).sort();
  api('ping',{p:{tz:-new Date().getTimezoneOffset(),kid:S.profile.name,streak:streak(),plan_n:plan().length,last_day:ds[ds.length-1]||'',last_test:S.testDate||''}}).catch(()=>{})},2000)}
-// Ilova qulflangan: faqat server ruxsat bergan (to'lagan, kirish kodi, admin, oila a'zosi) Telegram foydalanuvchilari kiradi.
+// Ilova qulflangan: faqat server ruxsat bergan (to'lagan, kirish kodi, admin; oila rejimi yo'q) Telegram foydalanuvchilari kiradi.
 // Server javob bermasa, oldingi ruxsat eslab qolinadi (videolar baribir faqat server orqali ochiladi).
 const PAID=()=>inTG&&(SV.access||(!SV.ok&&SV.chk&&SV.acc0));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SV.ok)srvInit()});
@@ -336,7 +336,7 @@ const V={
    <label for="pr">Muddatidan oldin tug'ilganmi?</label>
    <select id="pr">${[['0','Yo\'q, o\'z vaqtida'],['3','3-4 hafta erta'],['6','5-8 hafta erta'],['10','9 haftadan ko\'p erta']].map(([v,l])=>`<option value="${v}" ${String(p.prem||0)===v?'selected':''}>${l}</option>`).join('')}</select>
    <button class="btn" type="submit" style="width:100%">Saqlash</button>
-  </form>${!S.profile&&!KIDS.length?`<form class="card" id="jf"><p class="ttl">Taklif kodingiz bormi?</p><p class="sub">Agar onasi yoki oila a'zosi sizni taklif qilgan bo'lsa, kodni yozing. Bola ma'lumotlari sizda ham ko'rinadi.</p><input id="jc" maxlength="6" placeholder="Masalan, K7P2QX" style="text-transform:uppercase;margin-top:8px">${famErr?`<p class="sub" style="color:#c0533a">${esc(famErr)}</p>`:''}<button class="btn alt" type="submit" style="width:100%">Qo'shilish</button></form>`:''}<p class="foot">Ma'lumotlar Telegram akkauntingizda saqlanadi. Oila bilan ulashsangiz, ular ham ko'radi.</p>`},
+  </form><p class="foot">Ma'lumotlar Telegram akkauntingizda saqlanadi.</p>`},
  bugun(){const pl=plan(),n=pl.filter(a=>isDone(a.id)).length,f=focusArea(),st=streak();return `
   <div class="top"><div><p class="sub">Salom${tgName?', '+esc(tgName):''}!</p><p class="hi" ${KIDS.length>1?'data-go="bolalar" style="cursor:pointer"':''}>${esc(S.profile.name)} ${ageText()}${KIDS.length>1?' <span style="font-size:15px;color:var(--soft)">▾</span>':''}</p></div><div class="tr"><button class="pts" data-go="yutuq">⭐ ${S.game.pts}</button><button class="gear" data-go="bolalar">${KIDS.length>1?'Bolalar':'Sozlama'}</button></div></div>
   ${!S.testDate?`<div class="cta" data-go="test" style="cursor:pointer"><b style="font-size:18px">5 daqiqalik testni topshiring</b><p>${esc(S.profile.name)} qaysi sohada yaxshi, qayerda yordam kerakligini aniqlaymiz va rejani shunga moslaymiz.</p></div>`:''}
@@ -352,7 +352,7 @@ const V={
  rivoj(){if(!S.testDate)return `<p class="hi">Rivojlanish</p><div class="card"><p class="ttl">Hali test topshirilmagan</p><p class="sub">Qisqa test ${esc(S.profile.name)} 4 soha bo'yicha qanday rivojlanayotganini ko'rsatadi: harakat, aql, nutq va his-tuyg'u.</p><button class="btn" data-go="test">Testni boshlash</button></div>${PAID()?`<button class="btn alt" data-go="osish">📈 O'sish grafigi</button><button class="btn alt" data-go="hisobot">📊 Oylik hisobot</button>`:`<button class="back" data-go="tolov">‹ Orqaga</button>`}`;
   const R=results(),m=ageM(),f=focusArea(),flags=Object.values(R).flatMap(r=>r.flag),nx=SK.filter(s=>s.f>m&&s.f<=m+3&&S.answers[s.id]!=='h').slice(0,4);return `
   <p class="hi">${esc(S.profile.name)}ning rivojlanishi</p><p class="sub" style="margin-bottom:12px">Oxirgi test: ${esc(S.testDate)}</p>
-  ${flags.length?`<div class="alert red"><b>Shifokor bilan maslahatlashing.</b> Odatda bu yoshda bo'ladigan ko'nikma hali yo'q: ${flags.map(s=>esc(s.q.toLowerCase())).join('; ')}. Bu tashxis emas, lekin bolalar shifokoriga aytib o'tish foydali.</div>`:f?`<div class="alert"><b>${A[f][0]}ga biroz ko'proq e'tibor bering.</b> Bu normal holat. Kunlik rejaga shu soha uchun qo'shimcha mashq qo'shdik.</div>`:'<div class="alert" style="background:var(--mint2)"><b>Barcha sohalarda yoshiga mos.</b> Shunday davom eting!</div>'}
+  ${flags.length?`<div class="alert red"><b>Shifokor bilan maslahatlashing.</b> Odatda bu yoshda bo'ladigan ko'nikma hali yo'q: ${flags.map(s=>esc(s.q.toLowerCase())).join('; ')}. Bu tashxis emas, lekin bolalar shifokoriga aytib o'tish foydali.</div>`:f?`<div class="alert"><b>${A[f][0]}ga biroz ko'proq e'tibor bering.</b> Bu normal holat. ${PAID()?'Kunlik rejaga shu soha uchun qo\'shimcha mashq qo\'shdik.':'Pastda shu soha uchun darslar bor.'}</div>`:`<div class="alert" style="background:var(--mint2)"><b>Barcha sohalarda yoshiga mos.</b> ${PAID()?'Shunday davom eting!':'Endi keyingi oy ko\'nikmalariga tayyorlanish vaqti: pastdagi darslarni ko\'ring.'}</div>`}
   <div class="card">${Object.keys(A).map(k=>{const r=R[k];return `<div class="area"><header><span>${A[k][0]}</span><span style="color:${r.v<33?'#c98a12':'#3f9c7c'}">${r.status}</span></header><div class="scale"><i style="left:${r.v}%;background:${A[k][2]}"></i></div><div class="lbl"><span>Mashq kerak</span><span>Yoshiga mos</span><span>Oldinda</span></div></div>`}).join('')}</div>
   ${nx.length?`<div class="card"><p class="ttl">Keyin nima keladi</p><ul class="steps next">${nx.map(s=>`<li>${esc(s.q)} <span class="sub">(${s.f}-${s.t} oy)</span></li>`).join('')}</ul></div>`:''}
   ${PAID()?`<button class="btn" data-go="test">Testni yangilash</button><button class="btn alt" data-go="hisobot">📊 Oylik hisobot</button><button class="btn alt" data-go="osish">📈 O'sish grafigi</button>`:lockedPlan(f)}
@@ -361,7 +361,7 @@ const V={
   <p class="hi">Natija tayyor</p>
   <div class="card">${Object.keys(A).map(k=>`<div class="act" style="cursor:default">${th(k)}<div><b>${A[k][0]}</b><em>${R[k].status}</em></div></div>`).join('')}</div>
   ${PAID()?`<div class="card"><p class="ttl">${f?A[f][0]+' uchun qo\'shimcha mashqlar':'Reja yoshiga qarab davom etadi'}</p><p class="sub">${f?'Kunlik rejaga shu soha uchun har kuni 2 ta mashq qo\'shildi.':'Hamma sohada yaxshi.'} 2 haftadan keyin qayta tekshirishni eslatamiz.</p></div>
-  <button class="btn" data-go="bugun">Kunlik rejani ko'rish</button><button class="btn alt" data-go="rivoj">Batafsil natija</button>`:`<button class="btn" data-go="rivoj">Rivojlanish xaritasini ko'rish</button>`}`}
+  <button class="btn" data-go="bugun">Kunlik rejani ko'rish</button><button class="btn alt" data-go="rivoj">Batafsil natija</button>`:lockedPlan(f)+`<button class="btn alt" data-go="rivoj">Rivojlanish xaritasini ko'rish</button>`}`}
   const s=qlist[qi];return `
   <button class="back" data-go="rivoj">‹ Chiqish</button>
   <div class="prog"><i style="width:${qi/qlist.length*100}%"></i></div><p class="sub">${qi+1} / ${qlist.length} savol · ${A[s.k][0]}</p>
@@ -428,11 +428,9 @@ const V={
    <button class="btn alt" data-fam="leave">${own?'Ulashishni to\'xtatish':'Kuzatishni to\'xtatish'}</button>`;
   const hrs=[...Array(17)].map((_,i)=>i+6);return `
   <button class="back" data-go="bugun">‹ Orqaga</button><p class="hi">Bolalar va sozlamalar</p>
-  <div class="card" style="margin-top:12px"><p class="ttl">Bolalar</p>${KIDS.map(k=>`<div class="kid ${k.id===CUR?'on':''}" data-kid="${k.id}"><span class="dot"></span><div><b>${esc(k.name)}</b><span class="sub">${k.dob?esc(k.dob):''}${k.srv?' · 👨‍👩‍👧 oila bilan':''}</span></div></div>`).join('')}
+  <div class="card" style="margin-top:12px"><p class="ttl">Bolalar</p>${KIDS.map(k=>`<div class="kid ${k.id===CUR?'on':''}" data-kid="${k.id}"><span class="dot"></span><div><b>${esc(k.name)}</b><span class="sub">${k.dob?esc(k.dob):''}</span></div></div>`).join('')}
   <button class="btn alt" data-kidadd="1">+ Yana bola qo'shish</button><button class="btn alt" data-go="setup">${esc(S.profile.name)} profilini tahrirlash</button></div>
   ${SV.admin?`<button class="btn alt" data-go="admin">🔑 Admin: kirish kodlari</button>`:''}
-   <div class="card"><p class="ttl">Oila a'zolari</p>${fam}${famErr?`<p class="sub" style="color:#c0533a">${esc(famErr)}</p>`:''}</div>
-  ${SV.ok?`<form class="card" id="jf"><p class="ttl">Taklif kodi bilan qo'shilish</p><p class="sub">Boshqa oila a'zosi bolani siz bilan ulashgan bo'lsa.</p><input id="jc" maxlength="6" placeholder="Kod" style="text-transform:uppercase;margin-top:8px"><button class="btn alt" type="submit" style="width:100%">Qo'shilish</button></form>`:''}
   <div class="card"><p class="ttl">Bot eslatmalari</p>${SV.ok?`
    <label class="sw" style="margin:0"><span>Kunlik mashq eslatmasi</span><input type="checkbox" id="ron" ${REM.on?'checked':''}></label>
    <label class="sw" style="margin:0"><span>Soat</span><select id="rh" style="width:110px">${hrs.map(h=>`<option value="${h}" ${+REM.hour===h?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('')}</select></label>
@@ -456,9 +454,9 @@ const V={
   ${kunT==='isitma'&&lt&&lt.d===t?(()=>{const [c,x]=feverInfo(+lt.v);return `<div class="alert" style="border-left:6px solid ${c}"><b>Oxirgi: ${lt.v}° (${lt.h})</b><br>${x} <a data-go="shifokor" style="color:var(--terra);cursor:pointer">Xavfli belgilar ›</a></div>`})():''}
   ${kunT==='ovqat'&&nf.length?`<div class="card"><p class="ttl">Yangi mahsulotlar</p>${nf.map(l=>`<p style="margin:4px 0">${esc(l.v)} <span class="sub">${l.d.split('-').reverse().join('.')}</span>${l.n?' <span style="color:#c0533a">· reaksiya</span>':''}</p>`).join('')}<p class="sub">Har yangi mahsulotdan keyin 2-3 kun kuzating, keyin boshqasini qo'shing.</p></div>`:''}
   <div class="card"><p class="ttl">Bugun</p>${L.length?`<ul class="log">${[...L].reverse().map((l,i)=>`<li><span>${kunLine(l)}</span><b>${l.h} <button class="x" data-kdel="${K.l.indexOf(l)}" aria-label="O'chirish">×</button></b></li>`).join('')}</ul>`:'<p class="sub">Hali yozuv yo\'q.</p>'}</div>
-  <p class="foot">Yozuvlar oilangiz bilan ulashiladi. Isitma bo'yicha maslahat: NHS, AAP. Bu tashxis emas.</p>`},
+  <p class="foot">Isitma bo'yicha maslahat: NHS, AAP. Bu tashxis emas.</p>`},
  ona(){const t=today(),md=ONA.m[t],days=[...Array(14)].map((_,i)=>{const d=new Date(Date.now()-(13-i)*864e5);return d.toISOString().slice(0,10)}),low=days.slice(-7).filter(d=>ONA.m[d]!=null&&ONA.m[d]<=1).length,w=ONA.w;return `
-  <button class="back" data-go="bugun">‹ Orqaga</button><p class="hi">Siz qandaysiz, ona?</p><p class="sub">Bu sahifa faqat sizniki: oilangiz bilan ulashilmaydi.</p>
+  <button class="back" data-go="bugun">‹ Orqaga</button><p class="hi">Siz qandaysiz, ona?</p><p class="sub">Bu sahifa faqat sizniki.</p>
   <div class="card" style="margin-top:12px"><p class="ttl">Bugungi kayfiyatingiz</p><div style="display:flex;justify-content:space-between">${MOOD.map((e,i)=>`<button data-md="${i}" style="font-size:30px;border:0;border-radius:14px;padding:6px 8px;background:${md===i?'var(--sun2)':'none'};cursor:pointer" aria-label="${MOODT[i]}">${e}</button>`).join('')}</div>
   ${md!=null?`<p class="sub" style="margin-top:6px">${MOODT[md]}. ${md<=1?'Og\'ir kunlar bo\'ladi. Yaqinlaringizdan yordam so\'rang va o\'zingizga 10 daqiqa ajrating.':'Yaxshi! Shu kunni eslab qoling.'}</p>`:''}
   <div style="display:flex;gap:3px;margin-top:10px">${days.map(d=>`<div title="${d}" style="flex:1;height:22px;border-radius:5px;background:${ONA.m[d]==null?'#eee5da':['#c0533a','#e0905f','#e9c46a','#9fd3bd','#3f9c7c'][ONA.m[d]]}"></div>`).join('')}</div><p class="sub" style="margin:4px 0 0">Oxirgi 14 kun</p></div>
@@ -497,7 +495,7 @@ const V={
   ${xImg?`<img src="${xImg}" style="width:100%;border-radius:14px;margin:8px 0">`:''}
   <button class="btn" type="submit" ${xBusy?'disabled':''}>${xBusy?'Saqlanmoqda…':'Saqlash'}</button></form>
   ${L.length?L.map(x=>`<div class="card">${x.p?(XU[x.p]&&XU[x.p].startsWith('http')?`<img src="${XU[x.p]}" style="width:100%;border-radius:14px;margin-bottom:8px" loading="lazy">`:`<div style="height:120px;border-radius:14px;background:#f3ebe1;display:flex;align-items:center;justify-content:center;margin-bottom:8px" class="sub">${XU[x.p]==='x'?'Rasmni ochib bo\'lmadi':'Rasm yuklanmoqda…'}</div>`):''}<p style="margin:0">${x.m!=null?XE[x.m]+' ':''}<b>${fmt(x.d)}</b> · ${esc(S.profile.name)} ${ageAt(x.d)}</p><p style="margin:4px 0 0">${esc(x.t)}</p><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="margin:0;padding:10px" data-card="m${S.xotira.indexOf(x)}">📤 Karta qilib ulashish</button><button class="back" style="margin:0" data-xdel="${S.xotira.indexOf(x)}">O'chirish</button></div></div>`).join(''):'<div class="card"><p class="sub" style="margin:0">Hali xotira yo\'q. Birinchi lahzani yozing!</p></div>'}
-  <p class="foot">Rasmlar yopiq omborda saqlanadi: faqat siz va oilangiz ko'radi. Kartani faqat siz ulashsangiz boshqalar ko'radi.</p>`},
+  <p class="foot">Rasmlar yopiq omborda saqlanadi: faqat siz ko'rasiz. Kartani faqat siz ulashsangiz boshqalar ko'radi.</p>`},
  shifokor(){return `
   <button class="back" data-go="tracker">‹ Orqaga</button><p class="hi">Qachon shifokorga?</p><p class="sub">Xavfli belgilar ro'yxati. Shubha bo'lsa, kutmang.</p>
   ${DOC.map(([c,t,l])=>`<div class="card" style="border-left:6px solid ${c}"><p class="ttl" style="color:${c}">${t}</p><ul class="steps">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
@@ -537,17 +535,17 @@ const V={
   return `
   <p class="hi" style="margin-top:8px">Bolam nega? ilovasi</p><p class="sub">0-12 oylik bolalar uchun to'liq rivojlanish dasturi</p>
   ${S.testDate&&S.profile?`<div class="cta" data-go="rivoj" style="cursor:pointer;margin-top:14px"><b style="font-size:18px">${esc(S.profile.name)}ning rivojlanish xaritasi</b><p>Bepul test natijasini qayta ko'rish</p></div>`:`<div class="cta" data-go="${S.profile?'test':'setup'}" style="cursor:pointer;margin-top:14px"><b style="font-size:18px">🎁 Bepul test: 5 daqiqa</b><p>Bolangiz 4 soha bo'yicha qanday rivojlanayotganini bilib oling: harakat, aql, nutq va his-tuyg'u. To'lov shart emas.</p></div>`}
-  <div class="card" style="margin-top:14px"><div class="price">${pr} so'm</div><p class="sub">Bir marta to'lov. Obuna yo'q, ilova doim siz bilan.</p>
-  <ul class="steps ok" style="margin-top:12px"><li>Har oy uchun video darslar</li><li>Har kuni bolangiz yoshiga mos mashqlar</li><li>Rivojlanish testi va tavsiyalar</li><li>O'sish grafigi (JSST me'yorlari)</li><li>Tracker, oylik hisobot, bot eslatmalari</li><li>Oila a'zolari bilan birga kuzatish</li></ul></div>
+  <div class="card" style="margin-top:14px"><div class="price">${pr} so'm</div><p class="sub">Bir marta to'lov. Obuna yo'q, ilova doim siz bilan. Bir kishilik kirish.</p>
+  <ul class="steps ok" style="margin-top:12px"><li>Har oy uchun video darslar</li><li>Har kuni bolangiz yoshiga mos mashqlar</li><li>Rivojlanish testi va tavsiyalar</li><li>O'sish grafigi (JSST me'yorlari)</li><li>Tracker, oylik hisobot, bot eslatmalari</li><li>Xotira kitobi va fotosessiya</li></ul></div>
   ${SV.pay_on?`<button class="btn" data-pay="payme">Payme orqali to'lash</button><button class="btn alt" data-pay="click">Click orqali to'lash</button>`:''}
-  <form class="card" id="kf" style="margin-top:12px"><p class="ttl">Kirish kodi</p><p class="sub">Xarid qilganingizda berilgan kirish kodini yoki oila a'zongiz yuborgan taklif kodini kiriting.</p>
+  <form class="card" id="kf" style="margin-top:12px"><p class="ttl">Kirish kodi</p><p class="sub">Xarid qilganingizda berilgan kirish kodini kiriting. Kod bir kishi uchun.</p>
   <input id="kc" maxlength="8" placeholder="Kod" autocomplete="off" style="text-transform:uppercase;margin-top:8px;letter-spacing:.12em"><button class="btn" type="submit">Kirish</button></form>
   ${famErr?`<p class="sub" style="color:#c0533a;text-align:center">${esc(famErr)}</p>`:''}
   ${ct?`<a class="btn alt" href="${esc(ct)}" target="_blank" rel="noopener">Kod olish uchun bizga yozing</a>`:''}
   <p class="foot">${SV.pay_on?"To'lovdan keyin ilovaga qayting. Kirish avtomatik ochiladi.":"Ilova pullik. Kirish faqat kod bilan ochiladi."}</p>`},
  admin(){const st=ADM;return `
   <button class="back" data-go="bolalar">‹ Orqaga</button><p class="hi">Admin: kirish kodlari</p>
-  <div class="card" style="margin-top:12px"><p class="ttl">Yangi kod</p><p class="sub">Har bir kod bir kishiga, bir marta. Kod kiritgan odam ilovaga doimiy kiradi. Oila a'zolari alohida kod talab qilmaydi (taklif kodi orqali qo'shiladi).</p>
+  <div class="card" style="margin-top:12px"><p class="ttl">Yangi kod</p><p class="sub">Har bir kod bir kishiga, bir marta. Kod kiritgan odam ilovaga doimiy kiradi. Oila rejimi yo'q: har bir kishi o'z kodi bilan kiradi.</p>
    <label for="an">Izoh (kimga)</label><input id="an" maxlength="80" placeholder="Masalan: Malika, Click 09.12">
    <label for="ak">Nechta</label><select id="ak">${[1,2,3,5,10,20].map(n=>`<option>${n}</option>`).join('')}</select>
    <button class="btn" data-adm="gen">Kod yaratish</button>
@@ -793,8 +791,12 @@ function feverInfo(c){const m=ageM();if(m<3&&c>=38)return ['#c0533a','3 oygacha 
 function kunLine(l){const k=KT[l.t]||['','?'];return k[0]+' '+k[1]+(l.v?': '+esc(l.v)+(l.t==='isitma'?'°':''):'')+(l.n?' <span style="color:#c0533a">· '+esc(l.n)+'</span>':'')}
 function ageAt(d){const n=Math.floor((new Date(d+'T00:00:00')-new Date(S.profile.dob+'T00:00:00'))/864e5);if(n<0)return '';if(n<98)return Math.floor(n/7)+' haftalik';const m=Math.floor(n/30.4375);return m<24?m+' oylik':Math.floor(m/12)+' yosh'}
 function vaxNext(){const t=today();return VAX.map((v,i)=>({v,i,due:vaxDue(v)})).find(o=>!S.vax[o.i])}
-function lockedPlan(f){const L=window.LESSONS||[],m=Math.max(1,Math.min(8,Math.floor(ageM())+1));let ls=L.filter(x=>x[1]===m&&(!f||x[4]===f));if(ls.length<3)ls=ls.concat(L.filter(x=>x[1]===m&&!ls.includes(x)));ls=ls.slice(0,4);
- return `<div class="card"><p class="ttl">${f?A[f][0]+' uchun tavsiya qilingan darslar':'Bolangiz yoshiga mos darslar'}</p><p class="sub">To'liq dastur: ${L.length} ta video dars, har kuni yoshga mos mashqlar, o'sish grafigi va oylik hisobot.</p>${ls.map(x=>`<div class="act" style="cursor:default;opacity:.85"><div class="th" style="background:${A[x[4]]?A[x[4]][1]:'#eee'}">🔒</div><div><b>${esc(x[2])}</b><em>${esc(x[3]||'')} · ${esc(x[6]||'')}</em></div></div>`).join('')}</div>
+function lockedPlan(f){const L=window.LESSONS||[],m0=Math.max(1,Math.min(8,Math.floor(ageM())+1)),R=S.testDate?results():{},good=!f,ah=good&&Object.values(R).some(r=>r.status==='Oldinda'),m=good?Math.min(8,m0+1):m0;
+ let ls=L.filter(x=>x[1]===m&&(!f||x[4]===f));if(ls.length<3)ls=ls.concat(L.filter(x=>x[1]===m&&!ls.includes(x)));ls=ls.slice(0,4);
+ const n=f?L.filter(x=>x[1]===m&&x[4]===f).length:L.filter(x=>x[1]===m).length;
+ const t=f?A[f][0]+' uchun tavsiya qilingan darslar':ah?esc(S.profile.name)+' oldinda! Keyingi oyga tayyorlaning':'Keyingi oy ko\'nikmalarini hozirdan boshlang';
+ const sub=f?A[f][0]+'ni mustahkamlash uchun '+n+' ta video dars tayyor. Kuniga 10 daqiqa yetadi.':ah?'Bu natijani saqlab qolish uchun '+m+'-oy darslari tayyor: '+n+' ta video bolangizni keyingi bosqichga olib chiqadi.':'Hozir hammasi yoshiga mos. Shu sur\'atni saqlash uchun '+m+'-oy darslari: '+n+' ta video.';
+ return `<div class="card"><p class="ttl">${t}</p><p class="sub">${sub}</p>${ls.map(x=>`<div class="act" style="cursor:default;opacity:.85"><div class="th" style="background:${A[x[4]]?A[x[4]][1]:'#eee'}">🔒</div><div><b>${esc(x[2])}</b><em>${esc(x[3]||'')} · ${esc(x[6]||'')}</em></div></div>`).join('')}<p class="sub" style="margin-top:8px">To'liq dastur: ${L.length} ta video dars, har kuni yoshga mos mashqlar, o'sish grafigi va oylik hisobot.</p></div>
  <button class="btn" data-go="tolov">Darslarni ochish</button><button class="btn alt" data-go="test">Testni qayta topshirish</button>`}
 const PARENT=()=>!PAID()?{setup:'tolov',test:'rivoj',rivoj:'tolov'}:({admin:'bolalar',test:'rivoj',act:prev,yutuq:'bugun',bolalar:'bugun',osish:'tracker',emlash:'tracker',shifokor:'tracker',kun:'tracker',xotira:'tracker',foto:'xotira',oy:'bugun',ona:'bugun',hisobot:'rivoj',setup:'bolalar'});
 function render(){if(!PAID()){if(!inTG||!SV.chk||!SV.ok||!FREE.includes(tab))tab='tolov';else if(!S.profile&&tab!=='setup'&&tab!=='tolov')tab='setup'}else{if(tab==='admin'&&!SV.admin)tab='bugun';if(!S.profile&&tab!=='setup'&&tab!=='admin')tab='setup';if(tab==='tolov')tab=S.profile?'bugun':'setup'}
@@ -808,9 +810,9 @@ function render(){if(!PAID()){if(!inTG||!SV.chk||!SV.ok||!FREE.includes(tab))tab
   if(kidMode==='add'||!KIDS.length){const id=KIDS.length?'k'+Date.now().toString(36):'k1';kidMode='';CUR=id;S.profile=np;applyKid({});save('profile');store.set('cur',id);go(PAID()?'bugun':'test');return}
   S.profile=np;save('profile');go(PAID()?'bugun':(S.testDate?'rivoj':'test'))};
  const kf=document.getElementById('kf');if(kf)kf.onsubmit=e=>{e.preventDefault();const c=document.getElementById('kc').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');famErr='';
-  if(c.length!==8&&c.length!==6){famErr='Kod 8 (kirish) yoki 6 (oila taklifi) belgidan iborat.';render();return}
+  if(c.length!==8){famErr='Kirish kodi 8 belgidan iborat.';render();return}
   const b=kf.querySelector('button');b.disabled=true;b.textContent='Tekshirilmoqda...';
-  (c.length===8?api('redeem',{code:c}):api('join',{code:c})).then(()=>srvInit()).then(()=>{if(PAID()){toast('Xush kelibsiz! Ilova ochildi.',true);go(S.profile?'bugun':'setup')}else{famErr='Kod qabul qilindi, lekin kirish ochilmadi. Bizga yozing.';render()}}).catch(()=>{famErr='Kod topilmadi yoki allaqachon ishlatilgan.';render()})};
+  api('redeem',{code:c}).then(()=>srvInit()).then(()=>{if(PAID()){toast('Xush kelibsiz! Ilova ochildi.',true);go(S.profile?'bugun':'setup')}else{famErr='Kod qabul qilindi, lekin kirish ochilmadi. Bizga yozing.';render()}}).catch(()=>{famErr='Kod topilmadi yoki allaqachon ishlatilgan.';render()})};
  const jf=document.getElementById('jf');if(jf)jf.onsubmit=e=>{e.preventDefault();const c=document.getElementById('jc').value.trim().toUpperCase();if(c.length<6)return;famErr='';
   if(!SV.ok){famErr='Kod bilan qo\'shilish Telegram ichida ishlaydi.';render();return}
   api('join',{code:c}).then(j=>{SV.kids=SV.kids.filter(k=>!j.kids.some(x=>x.id===k.id)).concat(j.kids);return syncKids().then(()=>{const k=KIDS.find(x=>x.srv===j.kids[0].id);return switchKid(k.id)})}).then(()=>toast('Oilaga qo\'shildingiz!',true)).catch(()=>{famErr='Kod topilmadi yoki muddati o\'tgan.';render()})};
