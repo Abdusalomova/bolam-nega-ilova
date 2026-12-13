@@ -156,14 +156,25 @@ function switchKid(id){store.set('cur',id);return loadKid(id).then(()=>{pingSoon
 
 // ---- server (Supabase Edge Function "api"): oila, eslatma, to'lov ----
 const API=window.LB_CONF&&window.LB_CONF.url?window.LB_CONF.url+'/functions/v1/api':null;
-const SV={ok:false,chk:false,access:false,admin:false,acc0:false,me:null,kids:[],pay_on:false,price:(window.PAY_CONF&&window.PAY_CONF.price)||250000,err:''};
+const SV={ok:false,chk:false,access:false,admin:false,acc0:false,me:null,kids:[],pay_on:false,karta_on:false,karta:null,price:(window.PAY_CONF&&window.PAY_CONF.price)||250000,err:''};
+function kartaBox(){const k=SV.karta;
+ if(!k||!k.amount)return `<button class="btn" data-pay="karta">💳 Karta orqali to'lash</button>`;
+ const am=k.amount.toLocaleString('ru-RU').replace(/,/g,' ').replace(/ /g,' '),cn=k.card?k.card.replace(/(\d{4})(?=\d)/g,'$1 '):'';
+ if(k.state==='tekshir')return `<div class="card" style="margin-top:12px;border:2px solid var(--gold,#F2B544)"><p class="ttl">🟡 Chekingiz tekshirilmoqda</p><p class="sub">Summa: <b>${am} so'm</b>. Odatda 1-2 soat ichida tasdiqlaymiz. Tasdiqlangach, botga xabar keladi va ilova ochiladi.</p><button class="btn alt" data-retry="1">Holatni yangilash</button></div>`;
+ return `<div class="card" style="margin-top:12px;border:2px solid var(--terra)"><p class="ttl">💳 Karta orqali to'lash</p>
+  <p class="sub" style="margin-top:6px"><b>1.</b> Shu kartaga <b>aynan shu summani</b> o'tkazing (Click, Payme yoki bank ilovasi orqali):</p>
+  <div style="font-size:30px;font-weight:900;margin:10px 0 2px">${am} so'm</div><button class="btn alt" data-kp="am" style="margin-top:4px">Summani nusxalash</button>
+  <div style="font-size:22px;font-weight:800;letter-spacing:.04em;margin:12px 0 2px">${cn}</div><p class="sub">${esc(k.holder||'')}</p><button class="btn alt" data-kp="cn" style="margin-top:4px">Karta raqamini nusxalash</button>
+  <p class="sub" style="margin-top:10px">Oxirgi 3 raqam faqat sizga tegishli. Shu bo'yicha to'lovingizni tez topamiz, iltimos summani o'zgartirmang.</p>
+  <p class="sub" style="margin-top:10px"><b>2.</b> To'lov chekini (skrinshot) botga yuboring.</p><button class="btn" data-kp="bot">Chekni botga yuborish</button>
+  <p class="sub" style="margin-top:10px"><b>3.</b> Tekshirgach, bot sizga xabar beradi va ilova shu zahoti ochiladi.</p></div>`}
 function api(a,o){if(!API||!inTG)return Promise.reject({error:'off'});const K=window.LB_CONF.key;
  return fetch(API,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({a,initData:tg.initData,...(o||{})})}).then(r=>r.json().catch(()=>({})).then(j=>r.ok?j:Promise.reject(j)))}
 const putT={};
 function kidPut(k,v){const kd=curKid();if(!kd||!kd.srv||!SV.ok)return;const kid=kd.srv,id=kd.id;clearTimeout(putT[k]);putT[k]=setTimeout(()=>{api('put',{kid,key:k,val:v}).then(j=>{
  const sk=SV.kids.find(x=>x.id===kid);if(sk){sk.data=sk.data||{};sk.data[k]=j.val}
  if(CUR===id&&['done','logs','meas','agg','vax','kun','xotira'].includes(k)){S[k]=j.val;store.set(kkey(k,id),j.val);if(!['setup'].includes(tab))render()}}).catch(()=>{})},1200)}
-function srvInit(){if(!API||!inTG)return Promise.resolve();return api('me').then(j=>{SV.ok=true;SV.chk=true;SV.err='';SV.me=j.me;SV.access=!!j.access;SV.admin=!!j.admin;store.set('acc',SV.access?1:0);SV.kids=j.kids||[];SV.pay_on=!!j.pay_on;if(j.prices&&j.prices.toliq)SV.price=j.prices.toliq.amount;
+function srvInit(){if(!API||!inTG)return Promise.resolve();return api('me').then(j=>{SV.ok=true;SV.chk=true;SV.err='';SV.me=j.me;SV.access=!!j.access;SV.admin=!!j.admin;store.set('acc',SV.access?1:0);SV.kids=j.kids||[];SV.pay_on=!!j.pay_on;SV.karta_on=!!j.karta_on;if(j.karta&&!SV.access)SV.karta=Object.assign(SV.karta||{},j.karta);else if(SV.access)SV.karta=null;if(j.prices&&j.prices.toliq)SV.price=j.prices.toliq.amount;
  if(j.me){REM={on:j.me.rem_on!==false,hour:j.me.rem_hour??10,streak:j.me.streak_on!==false};store.set('rem',REM)}
  return syncKids()}).then(()=>{pingSoon();render()}).catch(e=>{SV.chk=true;SV.err=(e&&e.error)||'net';render()})}
 function syncKids(){
@@ -538,6 +549,7 @@ const V={
   <div class="card" style="margin-top:14px"><div class="price">${pr} so'm</div><p class="sub">Bir marta to'lov. Obuna yo'q, ilova doim siz bilan. Bir kishilik kirish.</p>
   <ul class="steps ok" style="margin-top:12px"><li>Har oy uchun video darslar</li><li>Har kuni bolangiz yoshiga mos mashqlar</li><li>Rivojlanish testi va tavsiyalar</li><li>O'sish grafigi (JSST me'yorlari)</li><li>Tracker, oylik hisobot, bot eslatmalari</li><li>Xotira kitobi va fotosessiya</li></ul></div>
   ${SV.pay_on?`<button class="btn" data-pay="payme">Payme orqali to'lash</button><button class="btn alt" data-pay="click">Click orqali to'lash</button>`:''}
+  ${SV.karta_on?kartaBox():''}
   <form class="card" id="kf" style="margin-top:12px"><p class="ttl">Kirish kodi</p><p class="sub">Xarid qilganingizda berilgan kirish kodini kiriting. Kod bir kishi uchun.</p>
   <input id="kc" maxlength="8" placeholder="Kod" autocomplete="off" style="text-transform:uppercase;margin-top:8px;letter-spacing:.12em"><button class="btn" type="submit">Kirish</button></form>
   ${famErr?`<p class="sub" style="color:#c0533a;text-align:center">${esc(famErr)}</p>`:''}
@@ -841,7 +853,7 @@ function addLog(t,v){const d=new Date(),h=d.toTimeString().slice(0,5);const e={d
  let sl=0;if(t==='uyqu'){const l=[...S.logs].reverse().find(x=>x.t==='uyqu');e.e=l&&l.e==='start'?'end':'start';if(e.e==='end'){const a=new Date(l.d+'T'+l.h),b=new Date(e.d+'T'+h);sl=Math.round((b-a)/6e4);if(sl<0||sl>960)sl=0}}if(v)e.v=v;S.logs.push(e);save('logs');
  const ag=S.agg[e.d]||[0,0,0];if(t==='emizish')ag[0]++;if(t==='taglik')ag[1]++;ag[2]+=sl;S.agg[e.d]=ag;save('agg');haptic();const g=S.game,t0=today();g.logs++;g.trk[t0]=(g.trk[t0]||0)+1;if(g.trk[t0]<=10)award(2,'Tracker');else{checkBadges();save('game')}render()}
 function go(t){les=null;if(t==='admin'){ADM.newc=[];ADM.list=null;admLoad()}if(t==='test'){qlist=testItems();qi=0}if(t!=='act')sub=null;tab=t;render();view.scrollTop=0}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-open],[data-tick],[data-a],[data-log],[data-f],[data-oy],[data-les],[data-ys],[data-lbx],[data-kid],[data-kidadd],[data-fam],[data-famx],[data-sex],[data-gi],[data-mdel],[data-rm],[data-rep],[data-pay],[data-retry],[data-adm],[data-vx],[data-kt],[data-kdel],[data-md],[data-br],[data-wq],[data-xq],[data-xdel],[data-xm],[data-card],[data-fth],[data-fmo],[data-fn],[data-fsh],[data-fsv]');if(!el)return;
+document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data-open],[data-tick],[data-a],[data-log],[data-f],[data-oy],[data-les],[data-ys],[data-lbx],[data-kid],[data-kidadd],[data-fam],[data-famx],[data-sex],[data-gi],[data-mdel],[data-rm],[data-rep],[data-pay],[data-retry],[data-adm],[data-vx],[data-kt],[data-kdel],[data-md],[data-br],[data-wq],[data-xq],[data-xdel],[data-xm],[data-card],[data-fth],[data-fmo],[data-fn],[data-fsh],[data-fsv],[data-kp]');if(!el)return;
  if(el.dataset.fth){FS.th=el.dataset.fth;render();return}
  if(el.dataset.fmo){FS.mode=el.dataset.fmo;render();return}
  if(el.dataset.fn){const mo=monthsOld();FS.n=Math.max(1,Math.min(24,(FS.n!=null?FS.n:parseInt(mo.t)||1)+ +el.dataset.fn));render();return}
@@ -869,6 +881,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-go],[data
  if(el.dataset.mdel){const m=JSON.parse(el.dataset.mdel);const i=S.meas.findIndex(x=>!x.x&&JSON.stringify(x)===JSON.stringify(m));if(curKid()&&curKid().srv)S.meas.push({...m,x:1});else if(i>=0)S.meas.splice(i,1);save('meas');render();return}
  if(el.dataset.rm){repM=el.dataset.rm;render();return}
  if(el.dataset.rep){const r=report(repM||today().slice(0,7));if(el.dataset.rep==='img')shareImg(r);else shareText(repText(r));return}
+ if(el.dataset.pay==='karta'){famErr='';el.disabled=true;api('karta').then(j=>{SV.karta=j;render()}).catch(x=>{famErr=x&&x.error==='paid'?'Sizda kirish allaqachon ochiq.':'Hozir to\'lovni boshlab bo\'lmadi. Birozdan keyin qayta urinib ko\'ring.';render()});return}
+ if(el.dataset.kp&&SV.karta){const k=SV.karta;if(el.dataset.kp==='bot'){try{tg.openTelegramLink('https://t.me/bolam_nega_bot');setTimeout(()=>{try{tg.close()}catch(e){}},400)}catch(e){location.href='https://t.me/bolam_nega_bot'}return}
+  const v=el.dataset.kp==='am'?String(k.amount):String(k.card||'');(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Nusxalandi ✓')).catch(()=>toast(v));return}
  if(el.dataset.pay){famErr='';el.disabled=true;api('pay',{plan:'toliq',via:el.dataset.pay}).then(j=>{try{tg.openLink(j.url)}catch(x){location.href=j.url}}).catch(x=>{famErr=(x&&/off/.test(x.error||''))?'Bu to\'lov usuli hali ulanmagan.':'To\'lovni boshlab bo\'lmadi. Qayta urinib ko\'ring.';render()});return}
  if(el.dataset.famx){api('leave',{kid:curKid().srv,tg:+el.dataset.famx}).then(srvInit).catch(()=>{});return}
  if(el.dataset.fam){const kd=curKid(),f=el.dataset.fam;famErr='';
