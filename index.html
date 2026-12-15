@@ -208,6 +208,22 @@ textarea{display:block;margin-bottom:8px;resize:vertical}
 @keyframes mGlow{0%,100%{background-position:0 0}50%{background-position:100% 100%}}
 .card,.act,.art,.ag button,.btn{transition:transform .15s ease}.ag button:active,.card[data-go]:active{transform:scale(.97)}
 }
+/* sahna v5 */
+.ikscene{position:relative;height:160px;border-radius:24px;overflow:hidden;margin:6px 0 12px}
+.ahero.sc{display:block;padding:0;font-size:16px;height:auto}.ahero.sc .ikscene{margin:0;height:170px}
+.ikscene .ikb{position:absolute;border-radius:50%;background:rgba(255,255,255,.45)}.ikb1{width:150px;height:150px;left:-40px;bottom:-60px}.ikb2{width:110px;height:110px;right:-30px;top:-40px;background:rgba(255,255,255,.35)!important}
+.ikscene .ikmain{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px}
+.ikscene .ik{width:100%!important;height:100%!important;vertical-align:0}
+.ikscene .iksm{position:absolute;margin:-18px 0 0 -18px;opacity:.95}
+@media (prefers-reduced-motion:no-preference){
+.ikscene .ikmain{animation:scMain 3.4s ease-in-out infinite}
+@keyframes scMain{0%,100%{transform:translateY(0) rotate(-3deg) scale(1)}50%{transform:translateY(-8px) rotate(3deg) scale(1.04)}}
+.ikscene .iksm{animation:scSm 3s ease-in-out infinite}
+@keyframes scSm{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-9px) rotate(10deg)}}
+.ikscene .iksm:nth-of-type(2n){animation-duration:3.8s;animation-direction:reverse}
+.ikscene .ikmain{animation:scIn .6s cubic-bezier(.3,1.7,.5,1) both,scMain 3.4s ease-in-out .6s infinite}
+@keyframes scIn{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+}
 </style></head><body>
 <div class="app">
   <div class="body" id="view"></div>
@@ -640,7 +656,7 @@ const V={
   <div class="card"><p class="ttl">Bilish foydali</p><p class="sub" style="margin:0">Tug'ruqdan keyingi birinchi 2 haftada yig'loqilik va kayfiyat o'zgarishi ko'p onalarda bo'ladi va o'tib ketadi. 2 haftadan uzoq davom etsa yoki kuchaysa, bu tushkunlik bo'lishi mumkin va shifokor yordami kerak.</p></div>
   <p class="foot">Manbalar: JSST (WHO) ona ruhiy salomatligi, Buyuk Britaniya NICE CG192 (Whooley savollari), NHS "Postnatal depression". Bu tashxis emas.</p>`},
  oylik(){const n=okN(),L=okL(n);return `
-  <button class="back" data-go="xotira">‹ Orqaga</button><p class="hi">🎂 Oylik kartalar</p><p class="sub">Har oy ${esc(S.profile.name)} uchun chiroyli karta. Rasm shart emas: dizaynni tanlang va ulashing.</p>
+  <button class="back" data-go="xotira">‹ Orqaga</button><p class="hi">Oylik kartalar</p><p class="sub">Har oy ${esc(S.profile.name)} uchun chiroyli karta. Rasm shart emas: dizaynni tanlang va ulashing.</p>
   <canvas id="opv" width="1080" height="1350" style="width:100%;border-radius:18px;margin-top:12px;display:block;box-shadow:0 8px 24px rgba(60,40,20,.15)"></canvas>
   <div class="card" style="display:flex;align-items:center;justify-content:space-between;margin-top:12px"><b>Yoshi</b><div style="display:flex;align-items:center;gap:12px"><button class="plus" data-on="-1">−</button><b style="font-size:20px">${n} oylik</b><button class="plus" data-on="1">+</button></div></div>
   <div class="card"><p class="ttl">Dizayn</p><div class="okg">${FT.map(([k,t])=>{const lk=thLock(k);return `<button data-oth="${k}" aria-pressed="${OK.th===k}" class="${lk?'lk':''}"><img src="${okThumb(k,n)}" alt="">${lk?lk+'-daraja':t.split(' ').slice(1).join(' ')}</button>`}).join('')}</div>${FT.some(([k])=>thLock(k))?'<p class="sub" style="margin:8px 0 0">🔒 Qolgan dizaynlar ball yig\'ib daraja oshganda ochiladi.</p>':''}</div>
@@ -1393,13 +1409,20 @@ store.get(['profile','kids','cur','game','rem','acc','ona','oferta']).then(v=>{c
 // ---- emoji o'rniga brend ikonkalar ----
 (function(){if(!window.IKE||!window.ikSvg)return;const ks=Object.keys(IKE).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
  const RX=new RegExp('('+ks.join('|')+')\uFE0F?','g'),SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1,SELECT:1,TITLE:1,svg:1,SVG:1};
- function dec(root){if(!root||root.nodeType!==1&&root.nodeType!==3)return;const tw=document.createTreeWalker(root.nodeType===3?root.parentNode:root,NodeFilter.SHOW_TEXT),L=[];let n;
+ function dec(root){if(!root||root.nodeType!==1&&root.nodeType!==3)return;if(root.nodeType===3&&!root.parentNode)return;const tw=document.createTreeWalker(root.nodeType===3?root.parentNode:root,NodeFilter.SHOW_TEXT),L=[];let n;
   while(n=tw.nextNode()){RX.lastIndex=0;if(!RX.test(n.data))continue;let p=n.parentNode,ok=true;for(let e=p;e&&e!==document.body;e=e.parentNode){if(SKIP[e.nodeName]||(e.className&&typeof e.className==='string'&&/(^|\s)pk/.test(e.className))||e.isContentEditable){ok=false;break}}if(ok)L.push(n)}
   L.forEach(t=>{const sp=document.createElement('span');sp.innerHTML=t.data.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(RX,(m,e)=>ikSvg(IKE[e]));const fr=document.createDocumentFragment();while(sp.firstChild)fr.appendChild(sp.firstChild);t.parentNode&&t.parentNode.replaceChild(fr,t)})}
  window.ikDec=dec;dec(document.body);new MutationObserver(ms=>{ms.forEach(m=>{m.addedNodes.forEach(dec);if(m.type==='characterData')dec(m.target)})}).observe(document.body,{childList:true,subtree:true,characterData:true})})();
 
 // motion: sahifa almashganda kartalar yumshoq kirib keladi
 (function(){const v=document.getElementById('view');let last=null,tm=0;new MutationObserver(()=>{if(typeof tab==='undefined'||tab===last)return;last=tab;v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(tm);tm=setTimeout(()=>v.classList.remove('enter'),1300)}).observe(v,{childList:true})})();
+
+// sahna: bo'lim sahifalariga mavzuli jonli sarlavha
+(function(){const v=document.getElementById('view');if(!window.ikScene)return;
+ const SEC={oy:['calendar','#dff2ea'],ona:['heartY','#f8d9d2'],kun:['bowl','#fcebc6'],emlash:['syringe','#dff2ea'],shifokor:['steth','#fbe1dc'],osish:['ruler','#fcebc6'],xotira:['camera','#e3e8fb'],oylik:['cake','#f3dbe6'],yutuq:['trophy','#fcebc6'],hisobot:['chart','#dff2ea'],hafta:['chart','#e3e8fb'],reyting:['crown','#fcebc6']};
+ function run(){if(window.ikHeroes)ikHeroes(v);const c=SEC[typeof tab!=='undefined'?tab:''];if(!c||v.querySelector('.ikscene.sec'))return;const hi=v.querySelector('.hi');if(!hi||hi.parentNode!==v)return;
+  hi.insertAdjacentHTML('beforebegin',ikScene(c[0],c[1],130).replace('class="ikscene"','class="ikscene sec"'))}
+ new MutationObserver(run).observe(v,{childList:true,subtree:true});run()})();
 }
 </script>
 </body></html>
