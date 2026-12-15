@@ -1222,8 +1222,12 @@ function weekText(w){const n=S.profile.name,L=[`${n} · haftalik xulosa (${ddm(w
  if(w.nf.length)L.push('Yangi ovqatlar: '+w.nf.map(l=>foodName(l.v)).join(', '));if(w.rx.length)L.push('Reaksiya: '+w.rx.map(l=>foodName(l.v)+' '+ddm(l.d)).join(', '));if(w.th)L.push(`Yangi tish: ${w.th} ta (jami ${S.kun.tish.length})`);
  if(w.lw)L.push('Oxirgi o\'lcham ('+w.lw.d+'): '+['w','h','c'].filter(g=>w.lw[g]).map(g=>w.lw[g]+' '+GI[g][1]).join(', '));L.push('','Bolam nega? ilovasida yozib borildi');return L.join('\n')}
 // ---- Admin: sotuv voronkasi statistikasi (2026-12-15) ----
-const STAT={rows:null,err:'',r:'7',m:0,sel:null,now:null};
-function statLoad(){STAT.err='';api('stat').then(j=>{STAT.rows=j.rows||[];STAT.now=j.now;if(tab==='stat')render()}).catch(x=>{STAT.err='Yuklanmadi: '+((x&&x.error)||'tarmoq');if(tab==='stat')render()})}
+const STAT={rows:null,err:'',r:'7',m:0,sel:null,now:null,xr:[],g:'k'};
+function statLoad(){STAT.err='';api('stat').then(j=>{STAT.rows=j.rows||[];STAT.xr=j.xarajat||[];STAT.now=j.now;if(tab==='stat')render()}).catch(x=>{STAT.err='Yuklanmadi: '+((x&&x.error)||'tarmoq');if(tab==='stat')render()})}
+const KAN_N={meta:'📣 Meta reklama',tgads:'📢 Telegram Ads',kanal:'✈️ Telegram kanal',bio:'🔗 Instagram bio',stories:'📲 Instagram stories',ig:'📸 Instagram video',yt:'▶️ YouTube',sayt:'🌐 Landing (organik)',bot:'🤖 O\'zi kirgan',eski:'📥 Eski obunachilar'};
+const KAN_IG=['kalendar','instagram','bola','oyin','oyinlar','uyin','tekshir'];
+const kanOf=x=>{x=String(x||'bot').toLowerCase();if(KAN_IG.includes(x))return 'ig';if(x==='sendpulse')return 'eski';const k=x.split('_')[0];return KAN_N[k]?k:x};
+const vidOf=x=>(String(x||'').toLowerCase().match(/_v(\d+)$/)||[])[1]||null;
 const SRC_N={sayt:'🌐 Sayt (landing)',kalendar:'📸 Instagram (kalendar)',instagram:'📸 Instagram',bola:'📸 Instagram (BOLA)',oyin:'📸 Instagram (o\'yin)',oyinlar:'📸 Instagram (o\'yin)',tekshir:'🎬 Video (tekshir)',sendpulse:'📥 Eski obunachilar',bot:'🤖 Botga o\'zi kirgan',_:'❓ Noma\'lum'};
 const MON=['yan','fev','mar','apr','may','iyun','iyul','avg','sen','okt','noy','dek'];
 const dLab=d=>{const p=d.split('-');return +p[2]+'-'+MON[+p[1]-1]};
@@ -1243,8 +1247,11 @@ V.stat=function(){const st=STAT;
  const tile=(v,l)=>`<div class="sttile"><b>${v}</b><span>${l}</span></div>`;
  const top=fun[0][1]||1;
  // manbalar
- const S={};C.forEach(q=>{const k=q[1]||'_';(S[k]||=[0,0,0,0,0]);const a=S[k];a[0]++;if(q[2])a[1]++;if(q[4])a[2]++;if(q[5])a[3]++;if(q[7])a[4]++});
- const sk=Object.keys(S).sort((a,b)=>S[b][0]-S[a][0]);
+ const gk=src=>st.g==='v'?vidOf(src):st.g==='h'?String(src||'bot').toLowerCase():kanOf(src);
+ const S={},M={},X={};C.forEach(q=>{const k=gk(q[10]||q[1]);if(!k)return;(S[k]||=[0,0,0,0,0]);const a=S[k];a[0]++;if(q[2])a[1]++;if(q[4])a[2]++;if(q[5])a[3]++;if(q[7]){a[4]++;M[k]=(M[k]||0)+(+q[9]||0)}});
+ (st.xr||[]).forEach(r=>{if(!inR(r[0]))return;const k=gk(r[1]);if(k&&S[k])X[k]=(X[k]||0)+(+r[2]||0);else if(k){(S[k]||=[0,0,0,0,0]);X[k]=(X[k]||0)+(+r[2]||0)}});
+ const sk=Object.keys(S).sort((a,b)=>S[b][4]-S[a][4]||S[b][0]-S[a][0]),hasX=Object.keys(X).length>0,u2=v=>'$'+(Math.round(v*100)/100);
+ const gN=k=>st.g==='v'?'🎬 '+k:st.g==='h'?(SRC_N[k]||k):(KAN_N[k]||k);
  // kunlik
  const MET=[['Yangi',0],['Ochdi',2],['Test',4],['Bosdi',5],['To\'ladi',7]],mi=MET[st.m][1];
  let n=st.r==='1'?14:st.r==='all'?Math.min(60,Math.round((new Date(now)-new Date(first))/864e5)+1):+st.r;
@@ -1257,7 +1264,7 @@ V.stat=function(){const st=STAT;
  <div class="card"><p class="ttl">Voronka</p><p class="sub" style="margin-bottom:8px">Shu davrda kelgan ${fun[0][1]} kishi qayergacha yetdi</p>
   ${fun.map(([l,v],i)=>`<div class="fstep"><div class="frow"><span>${l}</span><b>${v}</b></div><div class="fbar"><i style="width:${Math.max(v?2:0,v/top*100)}%"></i></div>${i?`<span class="fpc">${pc(v,fun[i-1][1])} oldingi qadamdan · ${pc(v,top)} jami</span>`:''}</div>`).join('')}
  </div>
- <div class="card"><p class="ttl">Qayerdan kelishdi</p>${sk.length?`<div class="sttab"><table><thead><tr><th>Manba</th><th>Keldi</th><th>Ochdi</th><th>Test</th><th>Bosdi</th><th>To'ladi</th></tr></thead><tbody>${sk.map(k=>`<tr><td>${esc(SRC_N[k]||k)}</td>${S[k].map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="sub" style="margin-top:6px">Manba: odam bosgan bot havolasi (masalan ?start=sayt).</p>`:'<p class="sub">Bu davrda hech kim kelmadi.</p>'}</div>
+ <div class="card"><p class="ttl">Qayerdan kelishdi</p><div class="chips" style="margin:4px 0 8px">${[['k','Kanal'],['h','Havola'],['v','Video']].map(([g,l])=>`<button data-stat="g:${g}" aria-pressed="${st.g===g}">${l}</button>`).join('')}</div>${sk.length?`<div class="sttab"><table><thead><tr><th>${st.g==='v'?'Video №':st.g==='h'?'Havola':'Kanal'}</th><th>Keldi</th><th>Ochdi</th><th>Test</th><th>Bosdi</th><th>To'ladi</th><th>%</th><th>Tushum</th>${hasX?'<th>Sarf</th><th>1 to\'lov</th>':''}</tr></thead><tbody>${sk.map(k=>`<tr><td>${esc(gN(k))}</td>${S[k].map(v=>`<td>${v}</td>`).join('')}<td>${pc(S[k][4],S[k][0])}</td><td>${M[k]?so(M[k]):'–'}</td>${hasX?`<td>${X[k]?u2(X[k]):'–'}</td><td>${X[k]&&S[k][4]?u2(X[k]/S[k][4]):'–'}</td>`:''}</tr>`).join('')}</tbody></table></div><p class="sub" style="margin-top:6px">Odamni birinchi olib kelgan bot havolasi bo'yicha (masalan ?start=meta_v57). Sarfni botda kiriting: /xarajat meta 15. Batafsil: /kanallar.</p>`:`<p class="sub">${st.g==='v'?'Hali video havolasi (..._v57) bilan kelgan odam yo\'q.':'Bu davrda hech kim kelmadi.'}</p>`}</div>
  <div class="card"><p class="ttl">Kunma-kun</p>
   <div class="chips" style="margin-bottom:6px">${MET.map(([l],i)=>`<button data-stat="m:${i}" aria-pressed="${st.m===i}">${l}</button>`).join('')}</div>
   <p class="sub"><b style="color:var(--ink)">${dLab(days[sel])}: ${vals[sel]} ta</b> · ustunni bosing</p>
@@ -1366,7 +1373,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-fk],[data
   cardPts(n);if(el.dataset.osh){shareCanvas(c,'oylik-'+n,S.profile.name+' '+n+" oylik bo'ldi! 🎂 @bolam.nega");return}
   const kd=curKid();el.disabled=true;el.textContent='Saqlanmoqda…';api('xup',{kid:kd&&kd.srv||null,lid:CUR,img:c.toDataURL('image/jpeg',.85)}).then(j=>{S.xotira.push({d:today(),t:'🎂 '+n+" oylik bo'ldik!",p:j.path});save('xotira');burst();toast("Xotira daftariga qo'shildi");go('xotira')}).catch(()=>{el.disabled=false;el.textContent="💾 Xotira daftariga saqlash";toast("Saqlab bo'lmadi. Internetni tekshiring.")});return}
  if(el.dataset.prev){PREV=true;go('tolov');return}
- if(el.dataset.stat){const v=el.dataset.stat;if(v==='re'){STAT.rows=null;render();statLoad()}else if(v[0]==='r'){STAT.r=v.slice(2);STAT.sel=null;render()}else{STAT.m=+v.slice(2);render()}return}
+ if(el.dataset.stat){const v=el.dataset.stat;if(v==='re'){STAT.rows=null;render();statLoad()}else if(v[0]==='r'){STAT.r=v.slice(2);STAT.sel=null;render()}else if(v[0]==='g'){STAT.g=v.slice(2);render()}else{STAT.m=+v.slice(2);render()}return}
  if(el.dataset.sday!=null){STAT.sel=+el.dataset.sday;render();return}
  if(el.dataset.kp&&PREV){toast("Bu namuna. Haqiqiy karta qo'yilgach ishlaydi.");return}
  if(el.dataset.fth){FS.th=el.dataset.fth;render();return}
