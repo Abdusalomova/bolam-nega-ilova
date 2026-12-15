@@ -200,11 +200,10 @@ function kartaBox(k0){const k=k0||SV.karta;
  const am=k.amount.toLocaleString('ru-RU').replace(/,/g,' ').replace(/ /g,' '),cn=k.card?k.card.replace(/(\d{4})(?=\d)/g,'$1 '):'';
  if(k.state==='tekshir')return `<div class="card" style="margin-top:12px;border:2px solid var(--gold,#F2B544)"><p class="ttl">🟡 Chekingiz tekshirilmoqda</p><p class="sub">Summa: <b>${am} so'm</b>. Odatda 1-2 soat ichida tasdiqlaymiz. Tasdiqlangach, botga xabar keladi va ilova ochiladi.</p><button class="btn alt" data-retry="1">Holatni yangilash</button></div>`;
  return `<div class="card" style="margin-top:12px;border:2px solid var(--terra)"><p class="ttl">💳 Karta orqali to'lash</p>
-  <p class="sub" style="margin-top:6px"><b>1.</b> Shu kartaga <b>aynan shu summani</b> o'tkazing (Click, Payme yoki bank ilovasi orqali):</p>
+  <p class="sub" style="margin-top:6px"><b>1.</b> Shu kartaga quyidagi summani o'tkazing (Click, Payme yoki bank ilovasi orqali):</p>
   <div style="font-size:30px;font-weight:900;margin:10px 0 2px">${am} so'm</div><button class="btn alt" data-kp="am" style="margin-top:4px">Summani nusxalash</button>
   <div style="font-size:22px;font-weight:800;letter-spacing:.04em;margin:12px 0 2px">${cn}</div><p class="sub">${esc(k.holder||'')}</p><button class="btn alt" data-kp="cn" style="margin-top:4px">Karta raqamini nusxalash</button>
-  <p class="sub" style="margin-top:10px">Oxirgi 3 raqam faqat sizga tegishli. Shu bo'yicha to'lovingizni tez topamiz, iltimos summani o'zgartirmang.</p>
-  <p class="sub" style="margin-top:10px"><b>2.</b> To'lov chekini (skrinshot) botga yuboring.</p><button class="btn" data-kp="bot">Chekni botga yuborish</button>
+  <p class="sub" style="margin-top:10px"><b>2.</b> To'lov chekini (skrinshot) botga yuboring. Chekda to'lov vaqti va summa ko'rinib tursin.</p><button class="btn" data-kp="bot">Chekni botga yuborish</button>
   <p class="sub" style="margin-top:10px"><b>3.</b> Tekshirgach, bot sizga xabar beradi va ilova shu zahoti ochiladi.</p></div>`}
 function api(a,o){if(!API||!inTG)return Promise.reject({error:'off'});const K=window.LB_CONF.key;
  return fetch(API,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({a,initData:tg.initData,...(o||{})})}).then(r=>r.json().catch(()=>({})).then(j=>r.ok?j:Promise.reject(j)))}
