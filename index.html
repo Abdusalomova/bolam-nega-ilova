@@ -180,6 +180,33 @@ textarea{display:block;margin-bottom:8px;resize:vertical}
 .pkchip{width:20px;height:20px;vertical-align:-5px;margin-right:3px}.pktile{width:50px;height:50px;display:block}.pkth{width:34px;height:34px}
 /* dizayn v3 */
 .bdg .off{opacity:.5;filter:grayscale(.3)}.bdg i .ik{width:1.3em;height:1.3em}
+/* motion v4 */
+@media (prefers-reduced-motion:no-preference){
+#view.enter>*{animation:mUp .5s cubic-bezier(.2,.9,.3,1) both}
+#view.enter>*:nth-child(2){animation-delay:.05s}#view.enter>*:nth-child(3){animation-delay:.1s}#view.enter>*:nth-child(4){animation-delay:.15s}#view.enter>*:nth-child(5){animation-delay:.2s}#view.enter>*:nth-child(6){animation-delay:.25s}#view.enter>*:nth-child(n+7){animation-delay:.3s}
+@keyframes mUp{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+#view.enter .th .ik,#view.enter .ag i .ik{animation:mPop .55s cubic-bezier(.3,1.7,.5,1) .15s both}
+@keyframes mPop{from{transform:scale(.3) rotate(-15deg);opacity:0}to{transform:none;opacity:1}}
+#view.enter .prog i{animation:mBar .9s cubic-bezier(.2,.9,.3,1) .2s both;transform-origin:left}
+@keyframes mBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ik[data-ik=fire]{animation:mFlk 1.4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes mFlk{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.08,.95) rotate(-3deg)}60%{transform:scale(.96,1.07) rotate(3deg)}}
+.ik[data-ik=crown],.ik[data-ik=gift],.ik[data-ik=trophy]{animation:mBob 2.6s ease-in-out infinite}
+@keyframes mBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) rotate(-4deg)}}
+.pts .ik[data-ik=star]{animation:mSpin 4s ease-in-out infinite}
+@keyframes mSpin{0%,80%,100%{transform:rotate(0) scale(1)}88%{transform:rotate(-18deg) scale(1.15)}94%{transform:rotate(12deg) scale(1.1)}}
+.ag i .ik{animation:mFloat 3.2s ease-in-out infinite}.ag button:nth-child(2) i .ik{animation-delay:-.8s}.ag button:nth-child(3) i .ik{animation-delay:-1.6s}.ag button:nth-child(4) i .ik{animation-delay:-2.4s}
+@keyframes mFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(5deg)}}
+.ik[data-ik=heart],.ik[data-ik=heartY],.ik[data-ik=heartP]{animation:mBeat 1.8s ease-in-out infinite}
+@keyframes mBeat{0%,60%,100%{transform:scale(1)}10%{transform:scale(1.12)}20%{transform:scale(.97)}30%{transform:scale(1.08)}}
+.done .tick{animation:mTick .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes mTick{from{transform:scale(.4)}to{transform:scale(1.05)}}
+.tabs button[aria-current=true] svg{animation:mTab .4s cubic-bezier(.3,1.7,.5,1)}
+@keyframes mTab{from{transform:scale(.7) translateY(4px)}to{transform:none}}
+.cta{background-size:160% 160%;animation:mGlow 6s ease-in-out infinite}
+@keyframes mGlow{0%,100%{background-position:0 0}50%{background-position:100% 100%}}
+.card,.act,.art,.ag button,.btn{transition:transform .15s ease}.ag button:active,.card[data-go]:active{transform:scale(.97)}
+}
 </style></head><body>
 <div class="app">
   <div class="body" id="view"></div>
@@ -1368,6 +1395,9 @@ store.get(['profile','kids','cur','game','rem','acc','ona','oferta']).then(v=>{c
   while(n=tw.nextNode()){RX.lastIndex=0;if(!RX.test(n.data))continue;let p=n.parentNode,ok=true;for(let e=p;e&&e!==document.body;e=e.parentNode){if(SKIP[e.nodeName]||(e.className&&typeof e.className==='string'&&/(^|\s)pk/.test(e.className))||e.isContentEditable){ok=false;break}}if(ok)L.push(n)}
   L.forEach(t=>{const sp=document.createElement('span');sp.innerHTML=t.data.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(RX,(m,e)=>ikSvg(IKE[e]));const fr=document.createDocumentFragment();while(sp.firstChild)fr.appendChild(sp.firstChild);t.parentNode&&t.parentNode.replaceChild(fr,t)})}
  window.ikDec=dec;dec(document.body);new MutationObserver(ms=>{ms.forEach(m=>{m.addedNodes.forEach(dec);if(m.type==='characterData')dec(m.target)})}).observe(document.body,{childList:true,subtree:true,characterData:true})})();
+
+// motion: sahifa almashganda kartalar yumshoq kirib keladi
+(function(){const v=document.getElementById('view');let last=null,tm=0;new MutationObserver(()=>{if(typeof tab==='undefined'||tab===last)return;last=tab;v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(tm);tm=setTimeout(()=>v.classList.remove('enter'),1300)}).observe(v,{childList:true})})();
 }
 </script>
 </body></html>
