@@ -55,7 +55,7 @@ body{background:#efe2d1;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-ser
 .qa button.yes{background:var(--mint);border-color:var(--mint)}
 .back{all:unset;cursor:pointer;font-weight:800;color:var(--terra);font-size:14px;margin-bottom:8px;display:inline-block}
 .video{height:180px;border-radius:18px;display:grid;place-items:center;position:relative;margin-bottom:12px;overflow:hidden}
-.lsn{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.lsn:last-child{border:0}.lsn img{width:96px;height:54px;object-fit:cover;border-radius:10px}.lsn b{display:block;font-size:15px}.lsn em{font-style:normal;font-size:12px;color:var(--soft)}video.player{width:100%;border-radius:18px;background:#000;margin-bottom:12px;aspect-ratio:16/9}
+.lsn{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.lsn:last-child{border:0}.lsn img{width:96px;height:54px;object-fit:cover;border-radius:10px}.lsn b{display:block;font-size:15px}.lsn em{font-style:normal;font-size:12px;color:var(--soft)}video.player{display:block;width:100%;background:#000;margin-bottom:12px;aspect-ratio:16/9}
 .video span{position:absolute;bottom:10px;background:rgba(255,255,255,.9);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:800;color:var(--soft)}
 .steps{margin:0;padding-left:20px;font-size:15px}.steps li{margin-bottom:6px}
 label{display:block;font-weight:800;font-size:14px;margin:12px 0 4px}
@@ -464,7 +464,7 @@ const V={
  dars(){const L=window.LESSONS||[],m=curM(),o=doy||m;
   if(les){const x=L.find(l=>l[0]===les);return `
   <button class="back" data-les="">‹ Orqaga</button>
-  <video class="player" data-file="${x[5]}.mp4" poster="${x[5]}.jpg" controls playsinline preload="metadata"></video>
+  <video class="player" data-file="${x[5]}.mp4" poster="${x[5]}.jpg" controls playsinline webkit-playsinline preload="metadata"></video>
   <p class="hi">${esc(x[2])}</p><p class="sub">${x[1]} oy · ${x[6]} · ${tag(x[4])}</p>
   ${(()=>{const I=(window.LESSON_INFO||{})[x[0]];if(!I)return `<div class="card" style="margin-top:12px"><p class="ttl">Bu dars nima haqida</p><p style="margin:0;font-size:15px">${esc(x[3])}</p></div>`;const [why,st,mat,eh]=I;return `
   <div class="card" style="margin-top:12px"><p class="ttl">Nega foydali</p><p style="margin:0;font-size:15px">${esc(why)}</p></div>
@@ -1214,7 +1214,7 @@ function render(){if(tab==='oferta'){view.innerHTML=V.oferta();document.getEleme
   S.meas.push(m);save('meas');const g=S.game,t0=today();g.logs++;g.trk[t0]=(g.trk[t0]||0)+1;if(g.trk[t0]<=10)award(2,'O\'lchov');else save('game');render()};
  const ron=document.getElementById('ron');if(ron){const upd=()=>{REM={on:ron.checked,hour:+document.getElementById('rh').value,streak:document.getElementById('rst').checked};store.set('rem',REM);api('remind',{r:{...REM,tz:-new Date().getTimezoneOffset()}}).then(()=>toast('Saqlandi')).catch(()=>{})};
   ['ron','rh','rst'].forEach(i=>document.getElementById(i).onchange=upd)}
- const vp=view.querySelector('video.player');if(vp&&vp.dataset.file)api('video',{file:vp.dataset.file}).then(j=>{vp.src=j.url}).catch(()=>{const n=document.createElement('p');n.className='sub';n.textContent="Videoni yuklab bo'lmadi. Internetni tekshirib, qayta oching.";vp.after(n)});if(vp&&les){const id=les;vp.ontimeupdate=()=>{if(vp.duration&&vp.currentTime/vp.duration>.8&&!S.game.les[id]){S.game.les[id]=today();award(20,"Video dars ko'rildi")}}}
+ const vp=view.querySelector('video.player');if(vp&&vp.dataset.file)api('video',{file:vp.dataset.file}).then(j=>{vp.src=j.url;vp.load()}).catch(()=>{const n=document.createElement('p');n.className='sub';n.textContent="Videoni yuklab bo'lmadi. Internetni tekshirib, qayta oching.";vp.after(n)});if(vp&&les){const id=les;vp.ontimeupdate=()=>{if(vp.duration&&vp.currentTime/vp.duration>.8&&!S.game.les[id]){S.game.les[id]=today();award(20,"Video dars ko'rildi")}}}
  const lbf=document.getElementById('lbf');if(lbf)lbf.onsubmit=e=>{e.preventDefault();S.game.name=document.getElementById('lbn').value.trim().slice(0,20);S.game.lb=true;save('game');lbPush();lbRows=null;setTimeout(()=>{lbRows=null;lbLoad()},2500);render()};
 }
 function addLog(t,v){const d=new Date(),h=d.toTimeString().slice(0,5);const e={d:today(),h,t};
