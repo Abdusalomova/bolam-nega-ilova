@@ -314,7 +314,7 @@ function syncKids(){
  const kd=curKid();if(kd&&kd.srv)return loadKid(CUR);if(!kd){S.profile=null}return Promise.resolve()}
 let pingT=0;
 function pingSoon(){if(!SV.ok||!S.profile)return;clearTimeout(pingT);pingT=setTimeout(()=>{const ds=Object.keys(S.done).filter(d=>(S.done[d]||[]).length).sort();
- api('ping',{p:{tz:-new Date().getTimezoneOffset(),kid:S.profile.name,streak:streak(),plan_n:plan().length,last_day:ds[ds.length-1]||'',last_test:S.testDate||''}}).catch(()=>{})},2000)}
+ api('ping',{p:{tz:-new Date().getTimezoneOffset(),kid:S.profile.name,streak:streak(),plan_n:plan().length,last_day:ds[ds.length-1]||'',last_test:S.testDate||'',weak:S.testDate?(focusArea()||''):'',dob:S.profile.dob||''}}).catch(()=>{})},2000)}
 // Ilova qulflangan: faqat server ruxsat bergan (to'lagan, kirish kodi, admin; oila rejimi yo'q) Telegram foydalanuvchilari kiradi.
 // Server javob bermasa, oldingi ruxsat eslab qolinadi (videolar baribir faqat server orqali ochiladi).
 const PAID=()=>inTG&&(SV.access||(!SV.ok&&SV.chk&&SV.acc0));
