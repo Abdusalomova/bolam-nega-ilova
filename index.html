@@ -215,7 +215,7 @@ const PREM=()=>PAID()&&(SV.admin||SV.tier==='premium'||(!SV.ok&&SV.prem0));
 const so=n=>(+n).toLocaleString('ru-RU').replace(/,/g,' ').replace(/\u00a0/g,' ');
 let ptier='premium',UPGO=false;
 const T_STD=["Rivojlanish testi va tavsiyalar","1-12 oy uchun barcha video darslar","Har kuni yoshiga mos mashqlar","Tracker, o'sish grafigi, emlash, oylik hisobot","Xotira daftari, ball va nishonlar"];
-const T_PREM=["Standartdagi hamma narsa","12 ta qo'llanma va 55+ maqola","🥣 Prikorm menyusi (tez orada)","Oylik animatsion video kartalar","Sertifikatlar va reyting sovg'alari (👑 top-3)"];
+const T_PREM=["Standartdagi hamma narsa","12 ta qo'llanma va 55+ maqola","🥣 Prikorm menyusi (tez orada)","Oylik animatsion video kartalar","Faxriy sertifikatlar va unvonlar"];
 function premLock(t){return `<div class="card" style="margin-top:12px;text-align:center;background:linear-gradient(160deg,#fff,#fcebc6)"><div style="font-size:52px">👑</div><p class="ttl" style="margin-top:4px">${esc(t||'Bu Premium bo\'limi')}</p><p class="sub">Premium tarifda ochiladi.</p><ul class="steps ok" style="text-align:left;margin:12px 0">${T_PREM.slice(1).map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn" data-go="tolov">👑 Premiumga o'tish · ${so(PAID()?SV.upgrade:SV.prices.premium)} so'm</button></div>`}
 function needPrem(t){if(PREM())return false;toast('👑 '+(t||'Bu imkoniyat')+' Premium tarifda');go('tolov');return true}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SV.ok)srvInit()});
@@ -280,7 +280,7 @@ const BADGES=[
  ['top','👑','Haftaning onasi','Haftalik reytingda top-3',g=>Object.keys(g.top||{}).length>=1]];
 const BADGE_PTS=25,THL={qish:2,bahor:2,dengiz:3,kosmos:3,tort:4,yurak:4,atlas:5,safari:5};
 const gDone=g=>(window.GUIDES||[]).filter(G=>G[5].every(id=>(g.read||{})[id])).length;
-const REWARDS=[[1,'🎨','6 ta karta dizayni','Bulutlar, Sharlar, Gullar, Tun, Kamalak, Ayiqcha'],[2,'❄️','+2 dizayn va 🛡 seriya himoyasi','Qish va Bahor dizaynlari. Bir kun o\'tkazib yuborsangiz ham seriya saqlanadi'],[3,'🐳','+2 dizayn','Dengiz va Koinot'],[4,'📜','+2 dizayn va sertifikat','Bayram torti, Yurakchalar va "Bilimdon ona" sertifikati'],[5,'🇺🇿','+2 dizayn va 🛡 seriya himoyasi','Atlas va Safari'],[6,'👑','Reytingda oltin toj','Ismingiz yonida hamma ko\'radigan toj'],[7,'🏆','"Afsona ona" sertifikati','Eng yuqori daraja: maxsus sertifikat']];
+const REWARDS=[[1,'🎨','6 ta karta dizayni','Bulutlar, Sharlar, Gullar, Tun, Kamalak, Ayiqcha'],[2,'❄️','+2 dizayn va 🛡 seriya himoyasi','Qish va Bahor dizaynlari. Bir kun o\'tkazib yuborsangiz ham seriya saqlanadi'],[3,'🐳','+2 dizayn','Dengiz va Koinot'],[4,'🎂','+2 dizayn','Bayram torti va Yurakchalar'],[5,'🇺🇿','+2 dizayn va 🛡 seriya himoyasi','Atlas va Safari'],[6,'👑','Reytingda oltin toj','Ismingiz yonida hamma ko\'radigan toj'],[7,'🏆','Eng yuqori daraja','Barcha dizayn va unvonlar ochiq']];
 const thLock=k=>{const n=THL[k]||1;return SV.admin?0:(level(S.game.pts).n<n?n:0)};
 function frzCheck(){const g=S.game;if(!g.frz)return;const d=new Date();d.setDate(d.getDate()-1);const y=fmt(d);if((S.done[y]||[]).length||g.fz[y]||(S.done[today()]||[]).length)return;d.setDate(d.getDate()-1);const y2=fmt(d);if(!(S.done[y2]||[]).length&&!g.fz[y2])return;g.fz[y]=1;g.frz--;save('game');setTimeout(()=>toast('🛡 Seriya himoyasi ishlatildi: kechagi kun saqlandi',true),600)}
 function weekCheck(){const g=S.game,w=wkey();if(weekPts()>=WEEK_GOAL&&!g.chest[w]){g.chest[w]=1;toast('🎁 Haftalik maqsad bajarildi! Sovg\'a qutisi sizni kutyapti',true)}}
@@ -475,7 +475,8 @@ const V={
   ${g.chest[wkey()]===1?`<div class="chest go" data-chest="1" style="cursor:pointer"><i>🎁</i><div><b style="font-size:17px">Sovg'a qutisi tayyor!</b><p class="sub" style="margin:2px 0 0">Haftalik maqsadni bajardingiz. Ochish uchun bosing.</p></div></div>`:''}
   <div class="card" style="display:flex;gap:12px;align-items:center"><span style="font-size:40px;flex:0 0 auto">🛡</span><div><b>Seriya himoyasi: ${g.frz||0}/3</b><p class="sub" style="margin:2px 0 0">Bir kun mashq qilolmasangiz, seriyangiz o'chmaydi. Haftalik sovg'a qutisidan va 2, 5-darajada beriladi.</p></div></div>
   <div class="card"><p class="ttl">Haftalik maqsad</p><div class="prog"><i style="width:${Math.min(100,w/WEEK_GOAL*100)}%;background:var(--terra)"></i></div><p class="sub">${w}/${WEEK_GOAL} ball${w>=WEEK_GOAL?' · Maqsad bajarildi':' · Bajarsangiz 🎁 sovg\'a qutisi'}. Har dushanba yangilanadi.</p></div>
-  <div class="card"><p class="ttl">Darajalar va sovg'alar</p>${REWARDS.map(([n,e,t,d])=>`<div class="rw ${L.n>=n?'ok':''}"><u>${L.n>=n?'✓':n}</u><div><b>${e} ${n}-daraja · ${LEVELS[n-1][1]}</b><em>${t}. ${d}</em></div>${(n===4||n===7)&&L.n>=n?`<button class="mini" data-cert="${n}" style="margin-left:auto">Ulashish</button>`:''}</div>`).join('')}${L.n>=2?`<button class="btn alt" data-cert="${L.n}" style="margin-top:10px">🏆 ${L.n}-daraja sertifikatini ulashish</button>`:''}</div>
+  <div class="card"><p class="ttl">Darajalar va sovg'alar</p>${REWARDS.map(([n,e,t,d])=>`<div class="rw ${L.n>=n?'ok':''}"><u>${L.n>=n?'✓':n}</u><div><b>${e} ${n}-daraja · ${LEVELS[n-1][1]}</b><em>${t}. ${d}</em></div></div>`).join('')}</div>
+  <div class="card"><p class="ttl">🏆 Unvonlar va faxriy sertifikatlar</p><p class="sub" style="margin:-2px 0 6px">Har bir darajada yangi unvon. Sertifikatni Instagram yoki Telegram Stories'ga ulashing.</p>${UNVON.map(([u,d],k)=>{const n=k+1,ok=L.n>=n;return `<div class="rw ${ok?'ok':''}"><u>${ok?'✓':n}</u><div><b>${n}-daraja · ${esc(u)}</b><em>${esc(d)}</em></div>${ok?`<button class="mini" data-cert="${n}" style="margin-left:auto">Ulashish</button>`:''}</div>`}).join('')}<button class="btn" data-cert="${L.n}" style="margin-top:10px">🏆 "${esc(UNVON[L.n-1][0])}" sertifikatini ulashish</button></div>
   <div class="chips seg" style="display:flex"><button data-ys="b" aria-pressed="${ysub==='b'}">Nishonlar ${nb}/${BADGES.length}</button><button data-ys="r" aria-pressed="${ysub==='r'}">Haftalik reyting</button></div>
   ${ysub==='b'?`<div class="card bdg">${BADGES.map(([id,e,t,d])=>`<div class="${g.badges[id]?'':'off'}"><i>${e}</i><b>${t}</b>${d}<br><small style="color:${g.badges[id]?'#3f9c7c':'var(--soft)'};font-weight:800">${g.badges[id]?'✓ olindi':'+'+BADGE_PTS+' ball'}</small></div>`).join('')}</div>`:V.reyting()}
   <div class="card"><p class="ttl">Qanday ball yig'iladi</p><ul class="steps" style="font-size:14px"><li>Mashq bajarildi: 10 ball</li><li>Kunlik reja to'liq: +30 ball</li><li>Video darsni oxirigacha ko'rish: 20 ball</li><li>Rivojlanish testi: 50 ball (2 haftada bir)</li><li>Tracker yozuvi: 2 ball (kuniga 10 tagacha)</li><li>Seriya: 3, 7, 14, 30 kun uchun bonus</li><li>Maqola o'qish: 5 ball, qo'llanmani tugatish: +40</li><li>Oylik karta ulashish: 10 ball (har oy)</li><li>Har bir yangi nishon: +25 ball</li><li>Haftalik reytingda top-3: +100 ball va 👑 nishon</li></ul></div>`},
@@ -759,14 +760,49 @@ function playCard(o,name,text){const A=acMake(o),c=document.createElement('canva
  document.body.appendChild(m)}
 const OKTC={tun:['#3e4c7e','#dfe5fb','#f7e3a1'],kosmos:['#3e4c7e','#dfe5fb','#f7e3a1'],gul:['#6e8b5e','#e8efe2','#fbe3d6'],dengiz:['#2e7fa8','#d6eef7','#fcebc6'],qish:['#5a7d9a','#e6f3fa','#fdf1e6'],shar:['#c0533a','#fde7e4','#fcebc6']};
 function cardPts(n){const g=S.game;g.card=g.card||{};const k=n+'';if(g.card[k])return;g.card[k]=today();award(10,'Oylik karta')}
-function certShare(n){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),F='Nunito,system-ui,sans-serif',L=LEVELS[n-1],nm=S.game.name||tgName||'Ona';
- x.fillStyle='#fbf3e8';x.fillRect(0,0,1080,1350);const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#e9b949');g.addColorStop(.5,'#f4d27a');g.addColorStop(1,'#c98f1c');x.strokeStyle=g;x.lineWidth=28;x.strokeRect(40,40,1000,1270);x.lineWidth=4;x.strokeRect(80,80,920,1190);
- for(let i=0;i<24;i++){x.fillStyle=['#d9704a','#8fcfb8','#f2c14e','#f3a5a0'][i%4];x.globalAlpha=.5;x.beginPath();x.arc(120+((i*173)%840),130+((i*97)%140)+(i%2?1060:0),8+(i%3)*4,0,7);x.fill()}x.globalAlpha=1;
- acMascot(x,540,330,1.1,0.5);x.textAlign='center';x.fillStyle='#8a6a52';x.font='800 40px '+F;x.fillText('BOLAM NEGA? · SERTIFIKAT',540,540);
- x.fillStyle='#2b2b2b';x.font='900 92px '+F;x.fillText(n>=7?'Afsona ona':n>=4?'Bilimdon ona':L[1]+' ona',540,660);x.fillStyle='#d9704a';x.font='900 64px '+F;x.fillText(nm,540,770);
- x.fillStyle='#5a4a3e';x.font='700 38px '+F;['har kuni '+S.profile.name+' bilan o\'ynab,','o\'rganib, '+n+'-darajaga yetdi!'].forEach((t,i)=>x.fillText(t,540,870+i*54));
- x.fillStyle=g;x.beginPath();x.arc(540,1090,90,0,7);x.fill();x.fillStyle='#fff';x.font='900 80px '+F;x.fillText(String(n),540,1118);x.fillStyle='#8a6a52';x.font='800 30px '+F;x.fillText(fmt(new Date()).split('-').reverse().join('.')+'  ·  @bolam.nega',540,1240);x.textAlign='left';
- shareCanvas(c,'sertifikat-'+n,nm+' · '+L[1]+' ona sertifikati 🏆 @bolam.nega')}
+const UNVON=[["Mehribon ona","Farzandi bilan rivojlanish yo'lini boshladi"],["Faol ona","Har kuni bolasi bilan o'ynab, birga o'rganmoqda"],["E'tiborli ona","Bolasining har bir kichik yutug'ini ko'ra biladi"],["Bilimdon ona","Ilm asosida tarbiya qiladi va bilimini oshirmoqda"],["Olima ona","Bolasi rivojlanishini chuqur biladi va ilmga tayanadi"],["Ustoz ona","Boshqa onalarga ibrat va o'rnak"],["Afsona ona","Eng yuqori darajaga yetgan haqiqiy qahramon ona"]];
+function certDraw(c,n){const x=c.getContext('2d'),W=1080,H=1920,F='Nunito,system-ui,sans-serif',SF='Georgia,"Times New Roman",serif',U=UNVON[n-1],g0=S.game,nm=(g0.name||tgName||'Ona').slice(0,22),kid=S.profile?S.profile.name:'';
+ const gold=(y0,y1)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#fff1b8');g.addColorStop(.35,'#e2b04a');g.addColorStop(.6,'#b8821f');g.addColorStop(1,'#f3d27a');return g};
+ x.setTransform(1,0,0,1,0,0);x.textAlign='center';x.textBaseline='alphabetic';
+ // fon
+ let g=x.createRadialGradient(540,700,80,540,800,1200);g.addColorStop(0,'#fffaf1');g.addColorStop(1,'#f3e4cc');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.save();x.globalAlpha=.06;x.strokeStyle='#8a6a52';x.lineWidth=2;for(let i=-H;i<W;i+=46){x.beginPath();x.moveTo(i,0);x.lineTo(i+H,H);x.stroke()}x.restore();
+ // ramka
+ x.lineJoin='round';x.strokeStyle=gold(0,H);x.lineWidth=18;x.strokeRect(46,46,W-92,H-92);x.lineWidth=3;x.strokeRect(84,84,W-168,H-168);x.strokeStyle='rgba(184,130,31,.5)';x.lineWidth=1.5;x.strokeRect(96,96,W-192,H-192);
+ const rosette=(cx,cy,r)=>{x.save();x.translate(cx,cy);for(let k=0;k<8;k++){x.rotate(Math.PI/4);x.fillStyle=k%2?'#d9704a':'#3f9c7c';x.beginPath();x.ellipse(0,-r*.55,r*.22,r*.5,0,0,7);x.fill()}x.fillStyle=gold(-r,r);x.beginPath();x.arc(0,0,r*.36,0,7);x.fill();x.fillStyle='#fff7e0';x.beginPath();x.arc(0,0,r*.14,0,7);x.fill();x.restore()};
+ [[84,84],[W-84,84],[84,H-84],[W-84,H-84]].forEach(([a,b])=>rosette(a,b,54));
+ // konfetti
+ const CC=['#d9704a','#3f9c7c','#e2b04a','#f3a5a0','#7fb2e5'];let sd=7+n;const R=()=>(sd=(sd*9301+49297)%233280)/233280;
+ for(let i=0;i<46;i++){const px=140+R()*800,py=150+R()*330;if(Math.abs(px-540)<230&&py>200)continue;x.save();x.translate(px,py);x.rotate(R()*6);x.fillStyle=CC[i%5];x.globalAlpha=.75;i%3?x.fillRect(-9,-4,18,8):(x.beginPath(),x.arc(0,0,6,0,7),x.fill());x.restore()}
+ // sarlavha
+ x.fillStyle='#8a6a52';x.font='800 30px '+F;x.save();x.letterSpacing='8px';x.fillText('BOLAM NEGA?',540,180);x.restore();
+ x.fillStyle='#2b2b2b';x.font='italic 700 74px '+SF;x.fillText('Faxriy sertifikat',540,262);
+ // medal: nurlar + gulchambar
+ const MY=520;x.save();x.translate(540,MY);for(let k=0;k<24;k++){x.rotate(Math.PI/12);x.fillStyle=k%2?'rgba(226,176,74,.25)':'rgba(217,112,74,.12)';x.beginPath();x.moveTo(-18,0);x.lineTo(0,-230);x.lineTo(18,0);x.fill()}x.restore();
+ for(const s of[-1,1])for(let k=0;k<11;k++){const a=Math.PI/2+s*(0.35+k*0.2),rx=540+Math.cos(a)*165,ry=MY+Math.sin(a)*165;x.save();x.translate(rx,ry);x.rotate(a+s*Math.PI/2+s*.5);x.fillStyle=k%2?'#3f9c7c':'#5fb391';x.beginPath();x.ellipse(0,0,15,34,0,0,7);x.fill();x.restore()}
+ const RC0=[['#e5835c','#c95d38'],['#e5835c','#c95d38'],['#5cbf9b','#3a9677'],['#5cbf9b','#3a9677'],['#9278d0','#6b4fa0'],['#4f7fb5','#2f5d8a'],['#e9b949','#b8821f']][n-1];x.fillStyle=RC0[1];[[-1],[1]].forEach(([s])=>{x.beginPath();x.moveTo(540+s*30,MY+120);x.lineTo(540+s*95,MY+290);x.lineTo(540+s*60,MY+268);x.lineTo(540+s*40,MY+300);x.lineTo(540+s*5,MY+130);x.fill()});
+ x.fillStyle=gold(MY-140,MY+140);x.beginPath();x.arc(540,MY,140,0,7);x.fill();x.strokeStyle='#fff7e0';x.lineWidth=6;x.setLineDash([2,12]);x.lineCap='round';x.beginPath();x.arc(540,MY,118,0,7);x.stroke();x.setLineDash([]);
+ x.fillStyle='#fffaf1';x.beginPath();x.arc(540,MY,100,0,7);x.fill();acMascot(x,540,MY-6,.62,.5);
+ x.fillStyle='#b8821f';x.beginPath();x.arc(650,MY-95,44,0,7);x.fill();x.fillStyle='#fff';x.font='900 46px '+F;x.fillText(String(n),650,MY-79);
+ // lenta (unvon)
+ const RY=MY+215,t=U[0];let fs=64;x.font='900 '+fs+'px '+F;while(x.measureText(t).width>780&&fs>40){fs-=2;x.font='900 '+fs+'px '+F}const rw=Math.min(900,x.measureText(t).width+140);
+ const RC=[['#e5835c','#c95d38','#a8452a'],['#e5835c','#c95d38','#a8452a'],['#5cbf9b','#3a9677','#2b7a5f'],['#5cbf9b','#3a9677','#2b7a5f'],['#9278d0','#6b4fa0','#523b80'],['#4f7fb5','#2f5d8a','#23476b'],['#e9b949','#b8821f','#8a5f12']][n-1];x.fillStyle=RC[2];for(const s of[-1,1]){x.beginPath();x.moveTo(540+s*rw/2-s*20,RY+10);x.lineTo(540+s*(rw/2+70),RY+10);x.lineTo(540+s*(rw/2+40),RY+55);x.lineTo(540+s*(rw/2+70),RY+100);x.lineTo(540+s*rw/2-s*20,RY+100);x.fill()}
+ g=x.createLinearGradient(0,RY-10,0,RY+90);g.addColorStop(0,RC[0]);g.addColorStop(1,RC[1]);x.fillStyle=g;x.beginPath();x.roundRect(540-rw/2,RY-10,rw,100,14);x.fill();
+ x.fillStyle='#fff';x.font='900 '+fs+'px '+F;x.fillText(t,540,RY+40+fs*.36);
+ // matn
+ x.fillStyle='#8a6a52';x.font='700 34px '+F;x.fillText('Ushbu sertifikat bilan taqdirlanadi',540,RY+190);
+ let ns=104;x.font='italic 700 '+ns+'px '+SF;while(x.measureText(nm).width>860){ns-=4;x.font='italic 700 '+ns+'px '+SF}x.fillStyle='#2b2b2b';x.fillText(nm,540,RY+320);
+ const nw=Math.min(820,x.measureText(nm).width+120);x.strokeStyle=gold(0,10);x.lineWidth=4;x.beginPath();x.moveTo(540-nw/2,RY+352);x.quadraticCurveTo(540,RY+372,540+nw/2,RY+352);x.stroke();x.fillStyle='#e2b04a';x.beginPath();x.moveTo(540,RY+350);x.lineTo(552,RY+362);x.lineTo(540,RY+374);x.lineTo(528,RY+362);x.fill();
+ x.fillStyle='#5a4a3e';x.font='700 40px '+F;const wrap=(s,y,mw)=>{const w=s.split(' ');let l='',ly=y;w.forEach(v=>{const tt=l?l+' '+v:v;if(x.measureText(tt).width>mw){x.fillText(l,540,ly);ly+=54;l=v}else l=tt});x.fillText(l,540,ly);return ly};
+ let yy=wrap(U[1]+'.',RY+450,820);if(kid){x.fillStyle='#d9704a';x.font='800 40px '+F;x.fillText('💛 '+kid+'ning onasi',540,yy+66);yy+=66}
+ // statistika
+ const st=[[g0.pts,'ball'],[Math.max(g0.best||0,streak()),'kun seriya'],[g0.acts||0,'mashq']],SY=Math.max(1380,yy+70);st.forEach(([v,l],i)=>{const cx=540+(i-1)*290;x.fillStyle='#fff';x.shadowColor='rgba(90,60,30,.12)';x.shadowBlur=18;x.beginPath();x.roundRect(cx-125,SY,250,140,26);x.fill();x.shadowColor='transparent';x.fillStyle=['#d9704a','#3f9c7c','#b8821f'][i];x.font='900 56px '+F;x.fillText(String(v),cx,SY+70);x.fillStyle='#8a6a52';x.font='700 28px '+F;x.fillText(l,cx,SY+112)});
+ // muhr + imzo
+ const BY=H-285;x.save();x.translate(270,BY);x.rotate(-.18);x.strokeStyle='rgba(169,69,42,.85)';x.lineWidth=6;x.beginPath();x.arc(0,0,88,0,7);x.stroke();x.lineWidth=2;x.beginPath();x.arc(0,0,74,0,7);x.stroke();x.fillStyle='rgba(169,69,42,.85)';x.font='900 22px '+F;
+  const ring='BOLAM NEGA? ★ FAXRIY ★ ';for(let i=0;i<ring.length;i++){x.save();x.rotate(i/ring.length*Math.PI*2);x.fillText(ring[i],0,-50);x.restore()}x.font='900 44px '+F;x.fillText(n+'★',0,16);x.restore();
+ x.textAlign='center';x.fillStyle='#2b2b2b';x.font='italic 700 44px '+SF;x.fillText('Bolam nega?',760,BY-10);x.strokeStyle='#8a6a52';x.lineWidth=2;x.beginPath();x.moveTo(610,BY+12);x.lineTo(910,BY+12);x.stroke();x.fillStyle='#8a6a52';x.font='700 28px '+F;x.fillText('jamoasi',760,BY+52);x.fillText(fmt(new Date()).split('-').reverse().join('.'),760,BY+92);
+ x.fillStyle='#d9704a';x.beginPath();x.roundRect(240,H-176,600,64,32);x.fill();x.fillStyle='#fff';x.font='900 32px '+F;x.fillText('@bolam.nega · siz ham qo\'shiling',540,H-133);x.textAlign='left'}
+function certShare(n){const c=document.createElement('canvas');c.width=1080;c.height=1920;certDraw(c,n);shareCanvas(c,'sertifikat-'+n,(S.game.name||tgName||'Ona')+' · "'+UNVON[n-1][0]+'" faxriy sertifikati 🏆 @bolam.nega')}
 const FT=[['bulut','☁️ Bulutlar'],['shar','🎈 Sharlar'],['gul','🌸 Gullar'],['tun','🌙 Yulduzli tun'],['kamalak','🌈 Kamalak'],['ayiq','🧸 Ayiqcha']];
 function fsR(s){let v=s;return()=>(v=(v*9301+49297)%233280)/233280}
 function fsBalloon(x,cx,cy,r,c,str){x.strokeStyle='rgba(120,100,90,.5)';x.lineWidth=2;if(str){x.beginPath();x.moveTo(cx,cy+r*1.15);x.bezierCurveTo(cx+20,cy+r*1.6,cx-20,cy+r*2.1,str[0],str[1]);x.stroke()}
