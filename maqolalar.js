@@ -212,7 +212,7 @@ Bu davr vaqtinchalik. Izchillik va sabr eng yaxshi dori.`],
 - Ertalab: emizish yoki aralashma.
 - Ertalab soat 10-11 atrofida: emizishdan 1 soat keyin 1-2 qoshiq meva yoki sabzavot pyuresi.
 - Tushlik: emizish va bir necha qoshiq bo'tqa yoki ezilgan meva.
-- Tushdan keyin: emizish va ozgina avokado yoki banan.
+- Tushdan keyin: emizish va ozgina banan yoki pishgan nok.
 - Kechqurun: emizish va yangi sabzavot yoki go'sht pyuresi.
 - Uxlashdan oldin: emizish.
 
@@ -377,7 +377,7 @@ Bu davr ham vaqtinchalik. Odatda bir necha haftada o'tadi.`],
 - 12 oyga kelib piyoladan ichishga urinadi.
 
 ## Qanday ovqat
-- Yumshoq, ushlab yeyish oson bo'laklar: pishgan sabzi, banan, avokado, yumshoq go'sht.
+- Yumshoq, ushlab yeyish oson bo'laklar: pishgan sabzi, banan, yumshoq nok, yumshoq go'sht.
 - Kuniga 2-3 marta yengil tamaddi, o'tirgan holda.
 
 ## Maslahatlar
@@ -403,7 +403,7 @@ Bola tik o'tiradi, boshini yaxshi ushlaydi, ovqatni og'zining orqasiga surib yut
 - Qovoqcha (kabachok): bo'laklab ozgina suvda pishiring, ezing.
 
 ## Namunaviy kun (8-12 oy)
-- Nonushta: yarim piyola bo'tqa yoki tuxum, mayda to'g'ralgan meva, sut.
+- Nonushta: yarim piyola bo'tqa yoki tuxum, mayda to'g'ralgan meva, ona suti yoki aralashma.
 - Tamaddi: pishgan sabzavot yoki pishloq bo'lakchalari.
 - Tushlik: qatiq yoki tvorog, sariq-to'q sariq sabzavot.
 - Kechki ovqat: mayda to'g'ralgan go'sht, yashil sabzavot, guruch yoki kartoshka, meva.

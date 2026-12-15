@@ -150,12 +150,12 @@ Barmog'ingizni og'zining burchagiga kiritib, vakuumni bo'shating va qayta tutqiz
 
 ## Saqlash muddati
 - Xona haroratida (25 °C gacha): 4 soat.
-- Muzlatgichda (4 °C): 4 kungacha.
-- Muzlatkichda (-18 °C): 6 oygacha.
+- Sovutgichda (4 °C): 4 kungacha.
+- Muzlatgichda (-18 °C): 6 oygacha.
 
 ## Qoidalar
 - Toza idishga soling, ustiga sanani yozing.
-- Muzlatilgan sutni muzlatgichda yoki iliq suvda eriting. Mikroto'lqinli pechda isitmang: notekis qiziydi.
+- Muzlatilgan sutni sovutgichda yoki iliq suvda eriting. Mikroto'lqinli pechda isitmang: notekis qiziydi.
 - Eritilgan sutni qayta muzlatmang.
 - Bola ichib qolgan sutni 1-2 soat ichida ishlating yoki to'king.
 
@@ -275,7 +275,7 @@ Tish chiqishi yuqori isitma yoki kuchli ich ketishiga sabab bo'lmaydi. Bunday be
 
 ## Yengillashtirish
 - Toza barmog'ingiz bilan milkini uqalang.
-- Muzlatgichda sovutilgan (muzlatilmagan) tishlagich bering.
+- Sovutgichda sovutilgan (muzlatilmagan) tishlagich bering.
 - So'lakni yumshoq latta bilan artib turing.
 
 ## Ehtiyot bo'ling
@@ -363,7 +363,7 @@ Tushgandan keyin bir necha tomchi qon chiqishi normal.
 - Taglikni tez-tez almashtiring, ayniqsa najasdan keyin darhol.
 - Iliq suv bilan yuvib, yaxshilab quriting.
 - Har kuni bir oz vaqt tagliksiz qoldiring.
-- Ruh oksidli himoya kremini yupqa surting.
+- Rux oksidli himoya kremini yupqa surting.
 - Taglikni juda qattiq tortmang.
 
 ## Qachon shifokorga

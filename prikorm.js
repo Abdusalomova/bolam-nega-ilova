@@ -38,15 +38,15 @@ window.PRIKORM = [
  tip:"Behi o'zi sal nordon va burishtiruvchi, olma uni shirin qiladi. Ichi suyuq bo'lganda ko'pchilik onalar behini tanlaydi."},
 {id:"p07",i:"banan",g:1,t:"pyure",n:"Banan va nok ezmasi",e:"🍌",c:"#f3f6d2",m:5,tg:["tez"],al:[],
  ms:["Yarim pishgan banan","Yarim juda pishgan, yumshoq nok"],
- q:["Nokni archib, urug'li qismini kesib tashlang.","Bananni va nokni tarelkada vilka bilan eziting.","Nok qattiqroq bo'lsa, 3-4 daqiqa bug'da yumshating.","Silliq qilib aralashtiring va darhol bering."],
+ q:["Nokni archib, urug'li qismini kesib tashlang.","Bananni va nokni tarelkada vilka bilan ezing.","Nok qattiqroq bo'lsa, 3-4 daqiqa bug'da yumshating.","Silliq qilib aralashtiring va darhol bering."],
  tip:"Pishirish deyarli kerak emas, yo'lda ham tez tayyorlanadi. Ikkala meva ham o'zi shirin, shakar kerak emas."},
 {id:"p08",i:"gosht",g:1,t:"oqsil",n:"Mol go'shti pyuresi",e:"🥩",c:"#f8d9d2",m:90,tg:["temir"],al:[],
  ms:["100 g yog'siz mol yoki qo'y go'shti","1 ta sabzi","Suv"],
- q:["Go'shtni yuvib, payi va yog'ini olib tashlang.","Kichik bo'laklarga to'g'rab, tuzsiz suvda 1-1,5 soat qaynating. Ko'pikni oling.","Oxirgi 20 daqiqada sabzini qo'shing.","Go'sht va sabzini o'z shorvasi bilan blenderda juda silliq qiling."],
+ q:["Go'shtni yuvib, payi va yog'ini olib tashlang.","Kichik bo'laklarga to'g'rab, tuzsiz suvda 1-1,5 soat qaynating. Ko'pikni oling.","Oxirgi 20 daqiqada sabzini qo'shing.","Go'sht va sabzini o'z sho'rvasi bilan blenderda juda silliq qiling."],
  tip:"6 oydan keyin onadan o'tgan temir zahirasi tugay boshlaydi. Go'sht eng yaxshi temir manbai. Haftada 3-4 marta bering."},
 {id:"p09",i:"tovuq",g:1,t:"oqsil",n:"Tovuq va qovoqcha pyuresi",e:"🍗",c:"#fdeedc",m:35,tg:["temir"],al:[],
  ms:["1 ta tovuq soni yoki ko'krak go'shti (terisiz)","Yarim qovoqcha"],
- q:["Tovuqni terisiz, suyaksiz qilib, tuzsiz suvda 25 daqiqa qaynating.","Qovoqchani qo'shib, yana 8 daqiqa pishiring.","Shorvasidan ozgina qo'shib, blenderda silliq qiling."],
+ q:["Tovuqni terisiz, suyaksiz qilib, tuzsiz suvda 25 daqiqa qaynating.","Qovoqchani qo'shib, yana 8 daqiqa pishiring.","Sho'rvasidan ozgina qo'shib, blenderda silliq qiling."],
  tip:"Tovuq sonining eti ko'kragidan yumshoqroq va temiri ko'proq."},
 {id:"p10",i:"grechka",g:1,t:"botqa",n:"Grechka bo'tqasi",e:"🌾",c:"#efe3d3",m:15,tg:["temir","tez"],al:[],
  ms:["2 osh qoshiq grechka","1 stakan suv","2-3 osh qoshiq ona suti yoki aralashma"],
@@ -87,7 +87,7 @@ window.PRIKORM = [
  tip:"Yasmiq tez pishadi va to'yimli. Bir martada 3-4 porsiya qilib, muzlatib qo'ysangiz bo'ladi."},
 {id:"p19",i:"baliq",g:2,t:"oqsil",n:"Baliq va kartoshka",e:"🐟",c:"#e3eef8",m:25,tg:[],al:["baliq"],
  ms:["60 g suyaksiz baliq filesi (laqqa, oq amur yoki treska)","1 ta kartoshka","1 choy qoshiq sariyog'"],
- q:["Kartoshkani archib, 15 daqiqa qaynating.","Baliqni bug'da yoki suvda 8-10 daqiqa pishiring.","Barmoqlaringiz bilan ezib, mayda suyak qolmaganini tekshiring.","Kartoshka va baliqni sariyog' bilan vilkada eziting."],
+ q:["Kartoshkani archib, 15 daqiqa qaynating.","Baliqni bug'da yoki suvda 8-10 daqiqa pishiring.","Barmoqlaringiz bilan ezib, mayda suyak qolmaganini tekshiring.","Kartoshka va baliqni sariyog' bilan vilkada ezing."],
  tip:"Baliq allergeni. Birinchi marta oz bering. Simobi kam baliqni tanlang, akula va qilichbaliq bermang."},
 {id:"p20",i:"tvorog",g:2,t:"shirin",n:"Tvorog shaftoli bilan",e:"🍑",c:"#ffe6d6",m:5,tg:["tez"],al:["sut"],
  ms:["2 osh qoshiq tuzsiz tvorog","2 osh qoshiq shaftoli pyuresi (yumshoq shaftoli)"],
@@ -123,7 +123,7 @@ window.PRIKORM = [
  tip:"Buvilarimizning qovoqli bo'tqasi, faqat shakarsiz. Qovoq o'zi shirinlik beradi."},
 {id:"p28",i:"grechka",g:2,t:"oqsil",n:"Grechka go'sht bilan",e:"🍛",c:"#efe3d3",m:40,tg:["temir"],al:[],
  ms:["3 osh qoshiq grechka","50 g mol go'shti qiymasi","Bir bo'lak sabzi va piyoz"],
- q:["Qiymani ozgina suvda, aralashtirib, 15 daqiqa dimlang.","Mayda to'g'ralgan sabzi, piyoz va yuvilgan grechkani qo'shing.","2 baravar suv qo'shib, 20 daqiqa past olovda pishiring.","Vilkada eziting."],
+ q:["Qiymani ozgina suvda, aralashtirib, 15 daqiqa dimlang.","Mayda to'g'ralgan sabzi, piyoz va yuvilgan grechkani qo'shing.","2 baravar suv qo'shib, 20 daqiqa past olovda pishiring.","Vilkada ezing."],
  tip:"Ikki karra temir: grechka va go'sht. Kechki ovqat uchun juda to'yimli."},
 // ---------- 9-12 OY ----------
 {id:"p29",i:"shorva",g:3,t:"shorva",n:"Bolalar moshxo'rdasi",e:"🍲",c:"#e6efe0",m:60,tg:["temir","milliy"],al:[],
@@ -145,7 +145,7 @@ window.PRIKORM = [
 {id:"p33",i:"quymoq",g:3,t:"nonushta",n:"Qovoqli quymoqchalar",e:"🥞",c:"#ffd9b0",m:20,tg:[],al:["tuxum","bug'doy"],
  ms:["100 g qovoq (qirg'ichda)","1 ta tuxum","3 osh qoshiq un yoki sulu uni","Ozgina yog'"],
  q:["Qovoq, tuxum va unni aralashtiring.","Tovani ozgina yog' bilan qizdiring.","Qoshiqda kichik quymoqchalar quying.","Har tomonini 2-3 daqiqa, ichi pishguncha qizartiring. Shakar solmang."],
- tip:"Bola kichik quymoqchani qo'lida ushlab yeydi. Ortganini muzlatkichda 2 kun saqlang."},
+ tip:"Bola kichik quymoqchani qo'lida ushlab yeydi. Ortganini sovutgichda 2 kun saqlang."},
 {id:"p34",i:"banan",g:3,t:"nonushta",n:"Banan-sulu quymoqchalari",e:"🍌",c:"#f3f6d2",m:15,tg:["tez"],al:["tuxum","bug'doy"],
  ms:["1 ta pishgan banan","1 ta tuxum","3 osh qoshiq sulu yormasi"],
  q:["Bananni ezing, tuxum va suluni qo'shing.","10 daqiqa turing, sulu shishsin.","Yopishmaydigan tovada kichik quymoqchalar qilib, ikki tomonini pishiring."],
@@ -153,10 +153,10 @@ window.PRIKORM = [
 {id:"p35",i:"makaron",g:3,t:"oqsil",n:"Tovuqli makaron",e:"🍝",c:"#fff1c9",m:25,tg:[],al:["bug'doy"],
  ms:["Yarim stakan katta makaron (spiral yoki naycha)","50 g tovuq go'shti","2 osh qoshiq mayda to'g'ralgan qovoqcha va sabzi","1 choy qoshiq sariyog'"],
  q:["Makaronni odatdagidan 2-3 daqiqa ko'proq, yumshaguncha qaynating. Tuz solmang.","Tovuqni qaynatib, mayda to'g'rang.","Sabzavotlarni ozgina suvda dimlang.","Hammasini sariyog' bilan aralashtiring."],
- tip:"Katta makaron bolaning mushtiga yaxshi sig'adi. Kinedu ham birinchi barmoq ovqatlar orasida aynan katta makaronni tavsiya qiladi."},
+ tip:"Katta makaron bolaning mushtiga yaxshi sig'adi."},
 {id:"p36",i:"baliq",g:3,t:"oqsil",n:"Baliq kotletlari",e:"🐟",c:"#e3eef8",m:30,tg:[],al:["baliq","tuxum"],
  ms:["150 g suyaksiz baliq filesi (laqqa, oq amur yoki treska)","1 ta qaynatilgan kartoshka","1 ta tuxum sarig'i","Ozgina shivit"],
- q:["Baliqda suyak qolmaganini barmoq bilan tekshiring.","Baliqni maydalab, ezilgan kartoshka, sariq va shivit bilan aralashtiring.","Kichik kotletlar yasab, bug'da 15 daqiqa yoki duxovkada 180°C da 20 daqiqa pishiring."],
+ q:["Baliqda suyak qolmaganini barmoq bilan tekshiring.","Baliqni maydalab, ezilgan kartoshka, tuxum sarig'i va shivit bilan aralashtiring.","Kichik kotletlar yasab, bug'da 15 daqiqa yoki duxovkada 180°C da 20 daqiqa pishiring."],
  tip:"Haftada 1-2 marta baliq bering. Kotlet qo'lda ushlash uchun qulay."},
 {id:"p37",i:"omlet",g:3,t:"nonushta",n:"Sabzavotli bug' omlet",e:"🍳",c:"#fff4c2",m:15,tg:["tez"],al:["tuxum","sut"],
  ms:["2 ta tuxum","2 osh qoshiq sut","2 osh qoshiq mayda to'g'ralgan brokkoli va bulg'or qalampiri"],
@@ -187,8 +187,8 @@ window.PRIKORM = [
  q:["Qovoqchani uzunasiga bo'lib, o'rtasini qoshiqda kovlang.","Qiymani o'rtadan olingan qism bilan dimlab, qayiqchalarga to'ldiring.","Ustiga tvorog sepib, duxovkada 180°C da 20 daqiqa pishiring.","Bolaga kichik bo'laklarga kesib bering."],
  tip:"Ko'rinishi qiziq ovqat bolani tatib ko'rishga undaydi. \"Qayiqcha suzib keldi!\" deb o'ynab bering."},
 {id:"p44",i:"olmagul",g:3,t:"shirin",n:"Pishgan olma \"gulchalari\"",e:"🌸",c:"#fde0dc",m:25,tg:[],al:[],
- ms:["1 ta olma","Bir chimdim doljin (ixtiyoriy)"],
- q:["Olmani archib, urug'ini olib, yupqa tilimlarga kesing.","Duxovkada 180°C da 15-20 daqiqa, yumshaguncha pishiring.","Doljin seping. Bola uchun tilimlarni gul qilib tering."],
+ ms:["1 ta olma","Bir chimdim dolchin (ixtiyoriy)"],
+ q:["Olmani archib, urug'ini olib, yupqa tilimlarga kesing.","Duxovkada 180°C da 15-20 daqiqa, yumshaguncha pishiring.","Dolchin seping. Bola uchun tilimlarni gul qilib tering."],
  tip:"Pishgan olma yumshoq va tiqilish xavfi past. Shakarsiz shirinlik."},
 // ---------- QO'SHIMCHA RETSEPTLAR (2-versiya) ----------
 {id:"p45",i:"gulkaram",g:1,t:"pyure",n:"Gulkaram pyuresi",e:"🥦",c:"#f4f1ea",m:15,tg:["tez"],al:[],
@@ -251,7 +251,7 @@ window.PK_RULES = [
  ["🙅","Majburlamang","Bola boshini bursa, og'zini yopsa, demak to'ydi. Yangi ta'mni yoqtirmasa, xafa bo'lmang: ba'zan 10-15 marta taklif qilgandan keyin yoqtirib qoladi."],
  ["🧊","Saqlash","Pishgan ovqat muzlatkichda 2 kungacha, muzxonada (muz qoliplarida) 1 oygacha. Isitganda yaxshilab qizdiring, keyin sovuting. Bir marta isitilganini qayta isitmang."]
 ];
-window.PK_SRC = ["JSST (WHO): Guideline for complementary feeding of infants and young children 6-23 months, 2023","AAP, HealthyChildren.org: Starting Solid Foods; Infant Food and Feeding","NHS: Your baby's first solid foods; Foods to avoid giving babies","CDC: Foods and Drinks to Avoid or Limit (infants)","NIAID 2017 va AAP 2019: allergenlarni erta tanishtirish","Kinedu blog: Baby food recipes 6 to 12 months; Baby led weaning"];
+window.PK_SRC = ["JSST (WHO): Guideline for complementary feeding of infants and young children 6-23 months, 2023","AAP, HealthyChildren.org: Starting Solid Foods; Infant Food and Feeding","NHS: Your baby's first solid foods; Foods to avoid giving babies","CDC: Foods and Drinks to Avoid or Limit (infants)","NIAID 2017 va AAP 2019: allergenlarni erta tanishtirish"];
 // Standart tarifda ochiq retseptlar (har yoshda 5 ta); qolgani Premium.
 window.PK_FREE = ["p01","p02","p05","p08","p10", "p15","p16","p17","p21","p22", "p29","p30","p31","p34","p40"];
 
