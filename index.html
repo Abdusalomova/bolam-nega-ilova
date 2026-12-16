@@ -314,7 +314,7 @@ function syncKids(){
  const kd=curKid();if(kd&&kd.srv)return loadKid(CUR);if(!kd){S.profile=null}return Promise.resolve()}
 let pingT=0;
 function pingSoon(){if(!SV.ok||!S.profile)return;clearTimeout(pingT);pingT=setTimeout(()=>{const ds=Object.keys(S.done).filter(d=>(S.done[d]||[]).length).sort();
- api('ping',{p:{tz:-new Date().getTimezoneOffset(),kid:S.profile.name,streak:streak(),plan_n:plan().length,last_day:ds[ds.length-1]||'',last_test:S.testDate||'',weak:S.testDate?(focusArea()||''):'',dob:S.profile.dob||''}}).catch(()=>{})},2000)}
+ api('ping',{p:{tz:-new Date().getTimezoneOffset(),kid:S.profile.name,streak:streak(),plan_n:plan().length,last_day:ds[ds.length-1]||'',last_test:S.testDate||'',weak:S.testDate?(focusArea()||''):'',res:S.testDate?resCode():'',dob:S.profile.dob||''}}).catch(()=>{})},2000)}
 // Ilova qulflangan: faqat server ruxsat bergan (to'lagan, kirish kodi, admin; oila rejimi yo'q) Telegram foydalanuvchilari kiradi.
 // Server javob bermasa, oldingi ruxsat eslab qolinadi (videolar baribir faqat server orqali ochiladi).
 const PAID=()=>inTG&&(SV.access||(!SV.ok&&SV.chk&&SV.acc0));
@@ -345,6 +345,7 @@ function results(){const m=ageM(),R={};
   let v=55;if(miss.length)v=Math.max(8,30-10*(miss.length-1));else if(ahead.length)v=Math.min(92,72+8*ahead.length);else if(win.length&&winOk.length/win.length<.5)v=42;
   R[k]={v,n:its.length,miss,flag,status:!its.length?'Hali tekshirilmagan':v<33?'Mashq kerak':v>66?'Oldinda':'Yoshiga mos'}});
  return R}
+function resCode(){const R=results(),fl=Object.values(R).some(r=>r.flag&&r.flag.length);return 'hant'.split('').map(k=>{const s=R[k]&&R[k].status;return s==='Mashq kerak'?'m':s==='Oldinda'?'o':s==='Yoshiga mos'?'y':'-'}).join('')+(fl?'!':'')}
 function focusArea(){if(!S.testDate)return null;const R=results();const ks=Object.keys(A).filter(k=>R[k].n).sort((a,b)=>R[a].v-R[b].v);return ks.length&&R[ks[0]].v<50?ks[0]:null}
 
 // ---- daily plan ----
@@ -1251,6 +1252,11 @@ V.stat=function(){const st=STAT;
  const S={},M={},X={};C.forEach(q=>{const k=gk(q[10]||q[1]);if(!k)return;(S[k]||=[0,0,0,0,0]);const a=S[k];a[0]++;if(q[2])a[1]++;if(q[4])a[2]++;if(q[5])a[3]++;if(q[7]){a[4]++;M[k]=(M[k]||0)+(+q[9]||0)}});
  (st.xr||[]).forEach(r=>{if(!inR(r[0]))return;const k=gk(r[1]);if(k&&S[k])X[k]=(X[k]||0)+(+r[2]||0);else if(k){(S[k]||=[0,0,0,0,0]);X[k]=(X[k]||0)+(+r[2]||0)}});
  const sk=Object.keys(S).sort((a,b)=>S[b][4]-S[a][4]||S[b][0]-S[a][0]),hasX=Object.keys(X).length>0,u2=v=>'$'+(Math.round(v*100)/100);
+ const ymo=q=>{if(!q[11]||!q[0])return null;const m=(new Date(q[0])-new Date(q[11]))/(30.44*864e5);return m<0?null:Math.floor(m)};
+ const YS={};C.filter(q=>q[3]).forEach(q=>{const m=ymo(q),k=m==null?99:Math.min(12,m);const a=(YS[k]||=[0,0,0,0]);a[0]++;if(q[4])a[1]++;if(q[5])a[2]++;if(q[7])a[3]++});
+ const yk=Object.keys(YS).map(Number).sort((a,b)=>a-b),yN=k=>k===99?"Noma'lum":k>=12?'1 yosh+':(k+1)+' oylik';
+ const rG=r=>!r||!/^[myo-]{4}/.test(r)?null:r.slice(0,4).includes('m')?'m':r.slice(0,4).includes('o')?'o':'y';
+ const TG={o:[0,0,0],y:[0,0,0],m:[0,0,0]};let tN=0;C.forEach(q=>{const g=rG(q[12]);if(!g)return;tN++;const a=TG[g];a[0]++;if(q[5])a[1]++;if(q[7])a[2]++});
  const gN=k=>st.g==='v'?'🎬 '+k:st.g==='h'?(SRC_N[k]||k):(KAN_N[k]||k);
  // kunlik
  const MET=[['Yangi',0],['Ochdi',2],['Test',4],['Bosdi',5],['To\'ladi',7]],mi=MET[st.m][1];
@@ -1265,6 +1271,8 @@ V.stat=function(){const st=STAT;
   ${fun.map(([l,v],i)=>`<div class="fstep"><div class="frow"><span>${l}</span><b>${v}</b></div><div class="fbar"><i style="width:${Math.max(v?2:0,v/top*100)}%"></i></div>${i?`<span class="fpc">${pc(v,fun[i-1][1])} oldingi qadamdan · ${pc(v,top)} jami</span>`:''}</div>`).join('')}
  </div>
  <div class="card"><p class="ttl">Qayerdan kelishdi</p><div class="chips" style="margin:4px 0 8px">${[['k','Kanal'],['h','Havola'],['v','Video']].map(([g,l])=>`<button data-stat="g:${g}" aria-pressed="${st.g===g}">${l}</button>`).join('')}</div>${sk.length?`<div class="sttab"><table><thead><tr><th>${st.g==='v'?'Video №':st.g==='h'?'Havola':'Kanal'}</th><th>Keldi</th><th>Ochdi</th><th>Test</th><th>Bosdi</th><th>To'ladi</th><th>%</th><th>Tushum</th>${hasX?'<th>Sarf</th><th>1 to\'lov</th>':''}</tr></thead><tbody>${sk.map(k=>`<tr><td>${esc(gN(k))}</td>${S[k].map(v=>`<td>${v}</td>`).join('')}<td>${pc(S[k][4],S[k][0])}</td><td>${M[k]?so(M[k]):'–'}</td>${hasX?`<td>${X[k]?u2(X[k]):'–'}</td><td>${X[k]&&S[k][4]?u2(X[k]/S[k][4]):'–'}</td>`:''}</tr>`).join('')}</tbody></table></div><p class="sub" style="margin-top:6px">Odamni birinchi olib kelgan bot havolasi bo'yicha (masalan ?start=meta_v57). Sarfni botda kiriting: /xarajat meta 15. Batafsil: /kanallar.</p>`:`<p class="sub">${st.g==='v'?'Hali video havolasi (..._v57) bilan kelgan odam yo\'q.':'Bu davrda hech kim kelmadi.'}</p>`}</div>
+ <div class="card"><p class="ttl">Test natijasi bo'yicha</p><p class="sub" style="margin-bottom:8px">Har soha natijasi bor ${tN} kishi (yangi versiyadan keyin yig'iladi)</p>${tN?`<div class="sttab"><table><thead><tr><th>Natija</th><th>Soni</th><th>%</th><th>Bosdi</th><th>To'ladi</th><th>Konv.</th></tr></thead><tbody>${[['o','🌟 Oldinda'],['y','✅ Tengdoshlari bilan'],['m','⚠️ Orqada']].map(([k,l])=>`<tr><td>${l}</td><td>${TG[k][0]}</td><td>${pc(TG[k][0],tN)}</td><td>${TG[k][1]}</td><td>${TG[k][2]}</td><td>${pc(TG[k][2],TG[k][0])}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">Hali ma\'lumot yo\'q.</p>'}</div>
+ <div class="card"><p class="ttl">Bola yoshi bo'yicha</p><p class="sub" style="margin-bottom:8px">Profil to'ldirganlar, botga kelgan kundagi yoshi</p>${yk.length?`<div class="sttab"><table><thead><tr><th>Yoshi</th><th>Profil</th><th>Test</th><th>Bosdi</th><th>To'ladi</th><th>Konv.</th></tr></thead><tbody>${yk.map(k=>`<tr><td>${yN(k)}</td>${YS[k].map(v=>`<td>${v}</td>`).join('')}<td>${pc(YS[k][3],YS[k][0])}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">Hali ma\'lumot yo\'q.</p>'}</div>
  <div class="card"><p class="ttl">Kunma-kun</p>
   <div class="chips" style="margin-bottom:6px">${MET.map(([l],i)=>`<button data-stat="m:${i}" aria-pressed="${st.m===i}">${l}</button>`).join('')}</div>
   <p class="sub"><b style="color:var(--ink)">${dLab(days[sel])}: ${vals[sel]} ta</b> · ustunni bosing</p>
