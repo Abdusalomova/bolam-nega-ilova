@@ -247,7 +247,7 @@ window.LESSONS = [
   ['3oy-24',4,"Ushlash va o'rganish","O'yinchoqqa cho'zilish va ushlash",'h','dars-3oy-24',"0:26"],
   ['3oy-25',4,"Qorinda yotish massaji","Orqa massaji: qorinda yotishni yoqimli qilish",'h','dars-3oy-25',"0:33"],
   ['3oy-26',4,"Boshni tutish holatlari","Ko'targich, \"futbol to'pi\" va qorin-qoringa",'h','dars-3oy-26',"0:32"],
-  ['3oy-27',4,"Valik yostiq","Qorinda yotish valik yostiq bilan osonroq",'h','dars-3oy-27',"0:31"],
+  ['3oy-27',4,"Valik yostiq","Qorinda yotish valik yostiq bilan osonroq",'h','dars-3oy-27b',"0:31"],
   ['3oy-28',4,"Sezgi xaltachalari","Uyda yasaladigan sezgi xaltachalari",'a','dars-3oy-28',"0:33"],
   ['3oy-29',4,"Yoga: cho'zilish","Qo'llarni aylantirish va cho'zish",'h','dars-3oy-29',"0:30"],
   ['3oy-30',4,"Taglikda ag'anash","Taglik almashtirishda yonboshga ag'anash",'h','dars-3oy-30',"0:29"],
