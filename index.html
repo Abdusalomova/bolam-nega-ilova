@@ -571,7 +571,7 @@ const V={
   <button class="back" data-les="">‹ Orqaga</button>${FRM()?`<div class="alert" style="background:var(--mint2);margin:0 0 10px">🎁 Bu dars siz uchun bepul. To'liq dasturda ${(window.LESSONS||[]).length} ta shunday dars bor.</div>`:''}
   <video class="player" data-file="${x[5]}.mp4" poster="${x[5]}.jpg" controls playsinline webkit-playsinline preload="metadata"></video>
   <p class="hi">${esc(x[2])}</p><p class="sub">${x[1]}-oy · ${x[6]} · ${tag(x[4])}</p>
-  <div class="xatob"><span>🛠</span><p>Ilova yangi ochildi, ba'zi darslarda kamchilik uchrashi mumkin. Videoda xato ko'rsangiz, oldindan uzr so'raymiz! <span role="link" data-fk="muammo" data-fktp="xato" data-fkles="${esc(x[2])}">Bizga xabar bering</span>, tezda tuzatamiz.</p></div>
+  <div class="xatob"><p>Ilova yangi ochildi, ba'zi darslarda kamchilik uchrashi mumkin. Videoda xato ko'rsangiz, oldindan uzr so'raymiz! <span role="link" data-fk="muammo" data-fktp="xato" data-fkles="${esc(x[2])}">Bizga xabar bering</span>, tezda tuzatamiz.</p></div>
   ${(()=>{const I=(window.LESSON_INFO||{})[x[0]];if(!I)return `<div class="card" style="margin-top:12px"><p class="ttl">Bu dars nima haqida</p><p style="margin:0;font-size:15px">${esc(x[3])}</p></div>`;const [why,st,mat,eh]=I;return `
   <div class="card" style="margin-top:12px"><p class="ttl">Nega foydali</p><p style="margin:0;font-size:15px">${esc(why)}</p></div>
   <div class="card"><p class="ttl">Qanday qilinadi</p><ol class="steps">${st.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${mat?`<p class="sub">Kerak: ${esc(mat)}</p>`:''}</div>
