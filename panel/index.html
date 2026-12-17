@@ -64,6 +64,24 @@ main{padding:28px 32px 60px;min-width:0}
 /* chart */
 .chart{position:relative;height:190px;margin-top:14px}
 .chart svg{width:100%;height:100%;overflow:visible}
+.frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 12px}
+.frow .lb{font-size:12.5px;color:var(--ink2);font-weight:600}
+.frow input[type=date]{height:34px;border:1px solid var(--line,#e6e0d8);border-radius:9px;padding:0 8px;font:inherit;font-size:13px;background:#fff;color:inherit}
+.kpi .s a{color:#c4613a;cursor:pointer;text-decoration:underline dotted}
+.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 11px;border-radius:99px;border:1px solid var(--line,#e6e0d8);background:#fff;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink2)}
+.chip.on{background:#1f2328;color:#fff;border-color:#1f2328}
+.chip.x{color:#b3402a}
+.kpi.ck{cursor:pointer;transition:box-shadow .15s}.kpi.ck:hover{box-shadow:0 0 0 2px #e9c9b8}
+.kpi.ck.on{box-shadow:0 0 0 2px #c4613a;background:#fff8f3}
+.sumline{font-size:13px;color:var(--ink2);margin:0 0 10px}.sumline b{color:#1f2328}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:1000px){.grid3{grid-template-columns:1fr}}
+.fun{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.fun .r{display:grid;grid-template-columns:150px 1fr 120px;gap:10px;align-items:center;font-size:13px}
+.fun .bar{height:22px;background:#f3ede6;border-radius:6px;overflow:hidden}
+.fun .bar i{display:block;height:100%;background:#c4613a;border-radius:6px}
+.fun .n{text-align:right;font-variant-numeric:tabular-nums}.fun .n small{color:var(--ink3);margin-left:4px}
+@media(max-width:600px){.fun .r{grid-template-columns:100px 1fr 90px}}
 .tip{position:absolute;pointer-events:none;background:#1f2328;color:#fff;border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-8px}
 /* table */
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
@@ -256,7 +274,7 @@ $("#ov").onclick = closeDr; $("#dx").onclick = closeDr;
 addEventListener("keydown", (e) => { if (e.key === "Escape") closeDr(); });
 
 // ---------- pages ----------
-let page = "bosh", st = { tState: "tekshir", tq: "", tp: 0, mf: "faol", mq: "", mp: 0, ms: "yangi", hk: 30, jp: 0, sTab: "umumiy", sk: { kanallar: 30, sotuv: 30, test: 0 }, kf: "" };
+let page = "bosh", st = { tState: "tekshir", tq: "", tp: 0, mf: "faol", mq: "", mp: 0, ms: "yangi", hk: 30, jp: 0, sTab: "umumiy", sk: { kanallar: 30, sotuv: 30, test: 0 }, kf: "", td: "", tg: "", md: "", mg: "", mt: "tolov", mm: "", mk: "", hd: "", hg: "" };
 function go(p) { page = p; document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("on", a.dataset.p === p)); render(); }
 document.querySelectorAll("#nav a").forEach((a) => (a.onclick = () => go(a.dataset.p)));
 function head(t, sub, right = "") { return `<div class="mtop"><div class="logo"><i>?</i>Bolam nega</div><button class="btn b-gh" onclick="document.getElementById('out').click()">Chiqish</button></div><div class="top"><div><h2>${t}</h2>${sub ? `<div class="sub">${sub}</div>` : ""}</div><div class="sp"></div>${right}</div>`; }
@@ -267,18 +285,45 @@ async function render() {
 }
 function setCnt(n) { const c = $("#cnt"); c.textContent = n; c.classList.toggle("hide", !n); }
 
-function bars(kun) {
-  const W = 600, H = 170, pad = 22, n = kun.length, bw = (W - pad) / n, max = Math.max(1, ...kun.map((k) => k.n));
-  const step = max <= 4 ? 1 : Math.ceil(max / 4);
+const ymd = (t) => new Date(t).toLocaleDateString("sv-SE", { timeZone: TZ });
+const today = () => ymd(Date.now());
+const daysBack = (n) => ymd(Date.now() - (n - 1) * 864e5);
+const fdm = (d) => d ? d.slice(8) + "." + d.slice(5, 7) + "." + d.slice(0, 4) : "";
+function drBar(id, dan, gacha, presets = [[1, "Bugun"], [7, "7 kun"], [30, "30 kun"]]) {
+  const on = (n) => dan === daysBack(n) && gacha === today();
+  return `<span class="lb">Sana:</span><input type="date" id="${id}d" value="${dan}" max="${today()}"><span class="lb">—</span><input type="date" id="${id}g" value="${gacha}" max="${today()}">${presets.map(([n, t]) => `<button class="chip ${on(n) ? "on" : ""}" data-pr="${n}" data-for="${id}">${t}</button>`).join("")}${dan || gacha ? `<button class="chip x" data-clr="${id}">✕ Tozalash</button>` : ""}`;
+}
+function bindDr(el, id, cb) {
+  const d = el.querySelector("#" + id + "d"), g = el.querySelector("#" + id + "g");
+  const fire = () => { let a = d.value, b = g.value; if (a && b && a > b) [a, b] = [b, a]; cb(a, b); };
+  d.onchange = fire; g.onchange = fire;
+  el.querySelectorAll(`[data-for="${id}"]`).forEach((b) => (b.onclick = () => cb(daysBack(+b.dataset.pr), today())));
+  const c = el.querySelector(`[data-clr="${id}"]`); if (c) c.onclick = () => cb("", "");
+}
+function bars(kun, key = "n", lab = "Kunlik tasdiqlangan to'lovlar") {
+  return barsK(kun, key, lab);
+}
+function barsK(kun, key, lab, W = 600) {
+  const H = 170, pad = 34, n = kun.length, bw = (W - pad) / n, max = Math.max(1, ...kun.map((k) => k[key] || 0));
+  const nice = (v) => { const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
+  const step = max <= 4 ? 1 : nice(max / 4), top = Math.max(max, step * Math.ceil(max / step));
+  const fmt = (v) => v >= 1e6 ? (v / 1e6).toFixed(v % 1e6 ? 1 : 0).replace(".", ",") + " mln" : v >= 1e3 ? Math.round(v / 1e3) + " ming" : v;
   let g = "";
-  for (let v = 0; v <= max; v += step) { const y = H - (v / max) * (H - 18); g += `<line x1="${pad}" x2="${W}" y1="${y}" y2="${y}" stroke="#eee8e0"/><text x="${pad - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#8a9099">${v}</text>`; }
-  let b = "";
+  for (let v = 0; v <= top; v += step) { const y = H - (v / top) * (H - 18); g += `<line x1="${pad}" x2="${W}" y1="${y}" y2="${y}" stroke="#eee8e0"/><text x="${pad - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#8a9099">${fmt(v)}</text>`; }
+  let b = ""; const ls = Math.max(1, Math.ceil(n / 8));
   kun.forEach((k, i) => {
-    const h = (k.n / max) * (H - 18), x = pad + i * bw + 2, w = Math.max(2, bw - 4);
-    b += `<g class="bh" data-i="${i}"><rect x="${pad + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>${k.n ? `<path d="M${x},${H} v${-(h - 4)} q0,-4 4,-4 h${w - 8} q4,0 4,4 v${h - 4} z" fill="#c4613a"/>` : ""}</g>`;
-    if ((i % 7 === 0 && n - 1 - i >= 4) || i === n - 1) b += `<text x="${pad + i * bw + bw / 2}" y="${H + 14}" text-anchor="middle" font-size="10" fill="#8a9099">${k.d.slice(8)}.${k.d.slice(5, 7)}</text>`;
+    const val = k[key] || 0, h = (val / top) * (H - 18), x = pad + i * bw + Math.min(2, bw * 0.15), w = Math.max(1.5, bw - 2 * Math.min(2, bw * 0.15)), r = Math.min(4, w / 2, h);
+    b += `<g class="bh" data-i="${i}"><rect x="${pad + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>${val ? `<path d="M${x},${H} v${-(h - r)} q0,-${r} ${r},-${r} h${w - 2 * r} q${r},0 ${r},${r} v${h - r} z" fill="#c4613a"/>` : ""}</g>`;
+    if ((i % ls === 0 && n - 1 - i >= ls / 2) || i === n - 1) b += `<text x="${pad + i * bw + bw / 2}" y="${H + 14}" text-anchor="middle" font-size="10" fill="#8a9099">${k.d.slice(8)}.${k.d.slice(5, 7)}</text>`;
   });
-  return `<svg viewBox="0 0 ${W} ${H + 18}" preserveAspectRatio="none" role="img" aria-label="Kunlik tasdiqlangan to'lovlar">${g}${b}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H + 18}" preserveAspectRatio="none" role="img" aria-label="${lab}">${g}${b}</svg>`;
+}
+function hookK(el, kun, fn) {
+  const tip = document.createElement("div"); tip.className = "tip hide"; el.append(tip);
+  el.querySelectorAll(".bh").forEach((g) => {
+    g.onmouseenter = () => { const k = kun[+g.dataset.i], r = g.getBoundingClientRect(), p = el.getBoundingClientRect(); tip.innerHTML = `<b>${k.d.slice(8)}.${k.d.slice(5, 7)}</b> · ${fn(k)}`; tip.style.left = r.left - p.left + r.width / 2 + "px"; tip.style.top = "10px"; tip.classList.remove("hide"); };
+    g.onmouseleave = () => tip.classList.add("hide");
+  });
 }
 function hookBars(el, kun) {
   const tip = document.createElement("div"); tip.className = "tip hide"; el.append(tip);
@@ -308,13 +353,16 @@ const PAGES = {
   },
   async tolov(M) {
     const tabs = [["tekshir", "Tekshirilmoqda"], ["ok", "Tasdiqlangan"], ["rad", "Rad etilgan"], ["hammasi", "Hammasi"]];
-    M.innerHTML = head("To'lovlar", "Karta orqali to'lovlar va cheklar") + `<div class="card"><div class="tools"><div class="tabs" id="tb">${tabs.map(([k, t]) => `<button data-k="${k}" class="${st.tState === k ? "on" : ""}">${t}</button>`).join("")}</div><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input class="in" id="tq" placeholder="Ism, @username, #ID yoki Telegram ID" value="${esc(st.tq)}"></div></div><div id="tt"><div class="empty"><div class="spin" style="margin:auto"></div></div></div></div>`;
+    M.innerHTML = head("To'lovlar", "Karta orqali to'lovlar va cheklar") + `<div class="card"><div class="tools"><div class="tabs" id="tb">${tabs.map(([k, t]) => `<button data-k="${k}" class="${st.tState === k ? "on" : ""}">${t}</button>`).join("")}</div><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input class="in" id="tq" placeholder="Ism, @username, #ID yoki Telegram ID" value="${esc(st.tq)}"></div></div><div class="frow" id="tdr">${drBar("td", st.td, st.tg)}</div><div id="tt"><div class="empty"><div class="spin" style="margin:auto"></div></div></div></div>`;
     M.querySelectorAll("#tb button").forEach((b) => (b.onclick = () => { st.tState = b.dataset.k; st.tp = 0; PAGES.tolov(M); }));
     let t; $("#tq").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { st.tq = e.target.value; st.tp = 0; loadT(); }, 350); };
+    const drT = () => bindDr($("#tdr"), "td", (a, b) => { st.td = a; st.tg = b; st.tp = 0; $("#tdr").innerHTML = drBar("td", st.td, st.tg); drT(); loadT(); }); drT();
     async function loadT() {
-      const d = await api("tolovlar", { state: st.tState, q: st.tq, page: st.tp });
+      $("#tt").innerHTML = `<div class="empty"><div class="spin" style="margin:auto"></div></div>`;
+      const d = await api("tolovlar", { state: st.tState, q: st.tq, page: st.tp, dan: st.td, gacha: st.tg });
+      const dv = st.td || st.tg ? (st.td === st.tg ? fdm(st.td) : `${fdm(st.td) || "…"} — ${fdm(st.tg) || "bugun"}`) : "";
       if (st.tState === "tekshir" && !st.tq) setCnt(d.total);
-      $("#tt").innerHTML = d.rows.length ? `<div class="tw"><table><thead><tr><th>#</th><th>Mijoz</th><th class="n">Summa</th><th>Tarif</th><th>Holat</th><th>Chek vaqti</th><th>Hal qildi</th></tr></thead><tbody>${d.rows.map((r) => `<tr data-id="${r.id}"><td class="u">${r.id}</td><td><div class="nm">${esc(r.name || "?")}</div><div class="u">${r.username ? "@" + esc(r.username) : r.tg_id}</div></td><td class="n"><b>${so(r.amount)}</b></td><td>${r.tier === "standart" ? "Standart" : "Premium"}</td><td>${badge(r.state)}</td><td>${dt(r.receipt_at)}</td><td class="u">${esc(r.decided_by || "—")}</td></tr>`).join("")}</tbody></table></div>${pager(d, st.tp, (p) => { st.tp = p; loadT(); })}` : `<div class="empty">Hech narsa topilmadi</div>`;
+      $("#tt").innerHTML = (dv || st.tq ? `<div class="sumline">${dv ? `<b>${dv}</b> · ` : ""}${so(d.total)} ta chek${st.tState !== "rad" && st.tState !== "tekshir" ? ` · tasdiqlangan tushum: <b>${so(d.jamiSumma || 0)} so'm</b>` : ""}</div>` : "") + (d.rows.length ? `<div class="tw"><table><thead><tr><th>#</th><th>Mijoz</th><th class="n">Summa</th><th>Tarif</th><th>Holat</th><th>Chek vaqti</th><th>Hal qildi</th></tr></thead><tbody>${d.rows.map((r) => `<tr data-id="${r.id}"><td class="u">${r.id}</td><td><div class="nm">${esc(r.name || "?")}</div><div class="u">${r.username ? "@" + esc(r.username) : r.tg_id}</div></td><td class="n"><b>${so(r.amount)}</b></td><td>${r.tier === "standart" ? "Standart" : "Premium"}</td><td>${badge(r.state)}</td><td>${dt(r.receipt_at)}</td><td class="u">${esc(r.decided_by || "—")}</td></tr>`).join("")}</tbody></table></div>${pager(d, st.tp, (p) => { st.tp = p; loadT(); })}` : `<div class="empty">Hech narsa topilmadi</div>`);
       $("#tt").querySelectorAll("tbody tr").forEach((x) => (x.onclick = () => tolovDr(+x.dataset.id)));
       bindPager($("#tt"));
     }
@@ -324,21 +372,41 @@ const PAGES = {
     const tabs = [["faol", "Sotib olganlar (faol)"], ["tugagan", "Muddati tugagan"], ["tolamagan", "To'lamagan"], ["hammasi", "Hammasi"]];
     const paidTab = st.mf === "faol" || st.mf === "tugagan";
     const sorts = [["yangi", "Yangi to'laganlar"], ["kirmagan", "Uzoq kirmaganlar"], ["darssiz", "Dars ko'rmaganlar"], ["faol", "Eng faollar"], ["dars", "Ko'p dars ko'rgan"], ["muddat", "Muddati yaqin"]];
-    M.innerHTML = head("Mijozlar", "Ilovaga kirgan foydalanuvchilar", `<button class="btn b-pri" id="nb">+ Kirish berish</button>`) + `<div id="ms"></div><div class="card"><div class="tools"><div class="tabs" id="mb">${tabs.map(([k, t]) => `<button data-k="${k}" class="${st.mf === k ? "on" : ""}">${t}</button>`).join("")}</div><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input class="in" id="mq" placeholder="Ism yoki Telegram ID" value="${esc(st.mq)}"></div>${paidTab ? `<select class="sel" id="so">${sorts.map(([k, t]) => `<option value="${k}" ${st.ms === k ? "selected" : ""}>${t}</option>`).join("")}</select>` : ""}</div><div id="mt"></div></div>`;
+    M.innerHTML = head("Mijozlar", "Ilovaga kirgan foydalanuvchilar", `<button class="btn b-pri" id="nb">+ Kirish berish</button>`) + `<div id="ms"></div><div class="card"><div class="tools"><div class="tabs" id="mb">${tabs.map(([k, t]) => `<button data-k="${k}" class="${st.mf === k ? "on" : ""}">${t}</button>`).join("")}</div><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input class="in" id="mq" placeholder="Ism yoki Telegram ID" value="${esc(st.mq)}"></div>${paidTab ? `<select class="sel" id="so">${sorts.map(([k, t]) => `<option value="${k}" ${st.ms === k ? "selected" : ""}>${t}</option>`).join("")}</select>` : ""}</div><div class="frow" id="mfr"></div><div id="mt"></div></div>`;
+    const TUR = [["tolov", "To'lagan"], ["ilova", "Ilovani ochgan"], ["dars", "Dars ko'rgan"], ["bot", "Botda faol bo'lgan"], ["kirish", "Kirishi tugaydi"], ["kelgan", "Botga kelgan"]];
+    let KN = st.kn || [];
+    const drawF = () => {
+      const any = st.md || st.mg || st.mm || st.mk;
+      $("#mfr").innerHTML = `<span class="lb">Filtr:</span><select class="sel" id="mtur" title="Sana nimaga qo'llanadi">${TUR.map(([k, t]) => `<option value="${k}" ${st.mt === k ? "selected" : ""}>${t}</option>`).join("")}</select>${drBar("md", st.md, st.mg)}<span class="lb" style="margin-left:6px">Manba:</span><select class="sel" id="mman"><option value="">Hammasi</option>${KN.map((k) => `<option value="${k.k}" ${st.mm === k.k ? "selected" : ""}>${esc(k.nom)}</option>`).join("")}</select>${any ? `<button class="chip x" id="mclr">✕ Hammasini tozalash</button>` : ""}`;
+      $("#mtur").onchange = (e) => { st.mt = e.target.value; st.mp = 0; if (st.md || st.mg) loadM(); };
+      $("#mman").onchange = (e) => { st.mm = e.target.value; st.mp = 0; drawF(); loadM(); };
+      bindDr($("#mfr"), "md", (a, b) => { st.md = a; st.mg = b; st.mp = 0; drawF(); loadM(); });
+      $("#mclr") && ($("#mclr").onclick = () => { st.md = st.mg = st.mm = st.mk = ""; st.mp = 0; drawF(); loadM(); });
+    };
+    drawF();
     M.querySelectorAll("#mb button").forEach((b) => (b.onclick = () => { st.mf = b.dataset.k; st.mp = 0; PAGES.mijoz(M); }));
     $("#nb").onclick = () => berModal(null);
     $("#so") && ($("#so").onchange = (e) => { st.ms = e.target.value; st.mp = 0; loadM(); });
     let t; $("#mq").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { st.mq = e.target.value; st.mp = 0; loadM(); }, 350); };
     async function loadM() {
       $("#mt").innerHTML = `<div class="empty"><div class="spin" style="margin:auto"></div></div>`;
-      const d = await api("mijozlar", { f: st.mf, q: st.mq, page: st.mp, sort: st.ms });
+      const d = await api("mijozlar", { f: st.mf, q: st.mq, page: st.mp, sort: st.ms, dan: st.md, gacha: st.mg, sanaTur: st.md || st.mg ? st.mt : "", manba: st.mm, qism: st.mk });
       const S = d.sum;
-      $("#ms").innerHTML = S ? `<div class="kpis"><div class="kpi"><div class="l">${st.mf === "faol" ? "Faol mijozlar" : "Muddati tugaganlar"}</div><div class="v">${S.jami}</div><div class="s">${S.blok ? S.blok + " tasi botni bloklagan" : "&nbsp;"}</div></div><div class="kpi"><div class="l">Oxirgi 7 kunda ilovaga kirgan</div><div class="v">${S.kirdi7}<small>${pc(S.kirdi7, S.jami)}</small></div><div class="s">7 kundan beri kirmagan: ${S.kirmagan7}</div></div><div class="kpi"><div class="l">Kamida 1 dars ko'rgan</div><div class="v">${S.darsKorgan}<small>${pc(S.darsKorgan, S.jami)}</small></div><div class="s">Hech dars ko'rmagan: ${S.jami - S.darsKorgan}</div></div><div class="kpi"><div class="l">O'rtacha ko'rilgan dars</div><div class="v">${String(S.darsOrt).replace(".", ",")}</div><div class="s">bir mijozga</div></div></div>` : "";
-      const rowP = (u) => { const io = ilovaOx(u); return `<tr data-id="${u.tg_id}"><td><div class="nm">${esc(u.name || "?")}</div><div class="u">${u.kid ? "Bola: " + esc(u.kid) + " · " : ""}${u.tg_id}</div></td><td>${u.t?.at ? `<div>${dd(u.t.at)}</div><div class="u">${agoD(u.t.at)} · ${so(u.t.s)} so'm</div>` : `<div class="u">kod / qo'lda</div>`}</td><td>${fdot(io)}${agoD(io)}<div class="u">7 kunda ${u.f.k7 || 0} kun · jami ${u.f.kunlar || 0} kun</div></td><td>${fdot(u.f.oxDars)}${u.f.oxDars ? agoD(u.f.oxDars) : "ko'rmagan"}<div class="u">${u.f.darsU || 0} ta dars</div></td><td>${u.f.blok ? `<span class="badge bd-rad">Bloklagan</span>` : `${fdot(u.f.bot)}${agoD(u.f.bot)}`}<div class="u">${esc(u.f.manba || "")}</div></td><td>${kirish(u)}</td></tr>`; };
-      const rowU = (u) => `<tr data-id="${u.tg_id}"><td><div class="nm">${esc(u.name || "?")}</div><div class="u">${u.kid ? "Bola: " + esc(u.kid) + " · " : ""}${u.tg_id}</div></td><td>${kirish(u)}</td><td>${dd(u.created_at)}<div class="u">${esc(u.f.manba || "")}</div></td><td>${fdot(ilovaOx(u))}${agoD(ilovaOx(u))}</td><td>${u.last_test ? dd(u.last_test) : `<span class="u">yo'q</span>`}</td><td>${u.f.darsU || 0}</td><td>${u.t?.holat ? badge(u.t.holat) : "—"}</td></tr>`;
-      const hd = paidTab ? `<th>Mijoz</th><th>To'lagan</th><th>Ilovaga oxirgi kirgan</th><th>Oxirgi dars</th><th>Botda oxirgi</th><th>Kirish</th>` : `<th>Mijoz</th><th>Kirish</th><th>Kelgan</th><th>Ilovaga oxirgi</th><th>Test</th><th class="n">Dars</th><th>To'lov holati</th>`;
-      $("#mt").innerHTML = d.rows.length ? `<div class="sub" style="margin-bottom:6px">${so(d.total)} ta mijoz · <span class="dot d-g"></span>2 kungacha <span class="dot d-a"></span>3–7 kun <span class="dot d-r"></span>7+ kun</div><div class="tw"><table><thead><tr>${hd}</tr></thead><tbody>${d.rows.map(paidTab ? rowP : rowU).join("")}</tbody></table></div>${pager(d, st.mp, (p) => { st.mp = p; loadM(); })}` : `<div class="empty">Hech kim topilmadi</div>`;
+      if (d.kanallar && JSON.stringify(d.kanallar.map((k) => k.k).sort()) !== JSON.stringify(KN.map((k) => k.k).sort())) { KN = st.kn = d.kanallar.sort((a, b) => a.nom.localeCompare(b.nom)); drawF(); }
+      const kNom = (k) => (KN.find((x) => x.k === k) || {}).nom || k || "";
+      const QN = { kirdi7: "Oxirgi 7 kunda ilovaga kirganlar", kirmagan7: "7 kundan beri kirmaganlar", dars: "Kamida 1 dars ko'rganlar", darssiz: "Hech dars ko'rmaganlar", blok: "Botni bloklaganlar" };
+      const ttl = paidTab ? (st.mf === "faol" ? "Faol mijozlar" : "Muddati tugaganlar") : st.mf === "tolamagan" ? "To'lamaganlar" : "Hammasi";
+      const kp = (q, inner) => `<div class="kpi ck ${q && st.mk === q ? "on" : ""}" data-q="${q}">${inner}</div>`;
+      $("#ms").innerHTML = S ? `<div class="kpis">${kp("", `<div class="l">${ttl}${st.md || st.mg || st.mm ? " (filtr bo'yicha)" : ""}</div><div class="v">${S.jami}</div><div class="s">${S.blok ? `<a data-q2="blok">${S.blok} tasi botni bloklagan</a>` : "Hammasini ko'rsatish"}</div>`)}${kp("kirdi7", `<div class="l">Oxirgi 7 kunda ilovaga kirgan</div><div class="v">${S.kirdi7}<small>${pc(S.kirdi7, S.jami)}</small></div><div class="s"><a data-q2="kirmagan7">7 kundan beri kirmagan: ${S.kirmagan7}</a></div>`)}${kp("dars", `<div class="l">Kamida 1 dars ko'rgan</div><div class="v">${S.darsKorgan}<small>${pc(S.darsKorgan, S.jami)}</small></div><div class="s">o'rtacha ${String(S.darsOrt).replace(".", ",")} dars bir mijozga</div>`)}${kp("darssiz", `<div class="l">Hech dars ko'rmagan</div><div class="v">${S.jami - S.darsKorgan}<small>${pc(S.jami - S.darsKorgan, S.jami)}</small></div><div class="s">bosing — ro'yxat chiqadi</div>`)}</div>` : "";
+      $("#ms").querySelectorAll("[data-q]").forEach((x) => (x.onclick = () => { st.mk = st.mk === x.dataset.q ? "" : x.dataset.q; st.mp = 0; drawF(); loadM(); }));
+      $("#ms").querySelectorAll("[data-q2]").forEach((x) => (x.onclick = (e) => { e.stopPropagation(); st.mk = x.dataset.q2; st.mp = 0; drawF(); loadM(); }));
+      const rowP = (u) => { const io = ilovaOx(u); return `<tr data-id="${u.tg_id}"><td><div class="nm">${esc(u.name || "?")}</div><div class="u">${u.kid ? "Bola: " + esc(u.kid) + " · " : ""}${u.tg_id}</div></td><td>${u.t?.at ? `<div>${dd(u.t.at)}</div><div class="u">${agoD(u.t.at)} · ${so(u.t.s)} so'm</div>` : `<div class="u">kod / qo'lda</div>`}</td><td>${fdot(io)}${agoD(io)}<div class="u">7 kunda ${u.f.k7 || 0} kun · jami ${u.f.kunlar || 0} kun</div></td><td>${fdot(u.f.oxDars)}${u.f.oxDars ? agoD(u.f.oxDars) : "ko'rmagan"}<div class="u">${u.f.darsU || 0} ta dars</div></td><td>${u.f.blok ? `<span class="badge bd-rad">Bloklagan</span>` : `${fdot(u.f.bot)}${agoD(u.f.bot)}`}<div class="u">${esc(kNom(u.f.kanal))}${u.f.kelgan ? " · keldi " + dd(u.f.kelgan) : ""}</div></td><td>${kirish(u)}</td></tr>`; };
+      const rowU = (u) => `<tr data-id="${u.tg_id}"><td><div class="nm">${esc(u.name || "?")}</div><div class="u">${u.kid ? "Bola: " + esc(u.kid) + " · " : ""}${u.tg_id}</div></td><td>${kirish(u)}</td><td>${dd(u.f.kelgan || u.created_at)}<div class="u">${esc(kNom(u.f.kanal))}</div></td><td>${fdot(ilovaOx(u))}${agoD(ilovaOx(u))}</td><td>${u.last_test ? dd(u.last_test) : `<span class="u">yo'q</span>`}</td><td>${u.f.darsU || 0}</td><td>${u.t?.holat ? badge(u.t.holat) : "—"}</td></tr>`;
+      const hd = paidTab ? `<th>Mijoz</th><th>To'lagan</th><th>Ilovaga oxirgi kirgan</th><th>Oxirgi dars</th><th>Botda oxirgi · manba</th><th>Kirish</th>` : `<th>Mijoz</th><th>Kirish</th><th>Kelgan · manba</th><th>Ilovaga oxirgi</th><th>Test</th><th class="n">Dars</th><th>To'lov holati</th>`;
+      const fl = [st.md || st.mg ? `${(TUR.find((x) => x[0] === st.mt) || [])[1]}: ${st.md === st.mg ? fdm(st.md) : (fdm(st.md) || "…") + " — " + (fdm(st.mg) || "bugun")}` : "", st.mm ? "Manba: " + kNom(st.mm) : "", st.mk ? QN[st.mk] : ""].filter(Boolean).join(" · ");
+      $("#mt").innerHTML = d.rows.length ? `<div class="sub" style="margin-bottom:6px">${fl ? `<b style="color:#1f2328">${esc(fl)}</b> · ` : ""}${so(d.total)} ta mijoz · <span class="dot d-g"></span>2 kungacha <span class="dot d-a"></span>3–7 kun <span class="dot d-r"></span>7+ kun</div><div class="tw"><table><thead><tr>${hd}</tr></thead><tbody>${d.rows.map(paidTab ? rowP : rowU).join("")}</tbody></table></div>${pager(d, st.mp, (p) => { st.mp = p; loadM(); })}` : `<div class="empty">Hech kim topilmadi</div>`;
       $("#mt").querySelectorAll("tbody tr").forEach((x) => (x.onclick = () => mijozDr(+x.dataset.id)));
+      if (!d.rows.length && fl) $("#mt").innerHTML = `<div class="sub" style="margin-bottom:6px"><b style="color:#1f2328">${esc(fl)}</b></div><div class="empty">Bu filtr bo'yicha hech kim topilmadi</div>`;
       bindPager($("#mt"));
     }
     await loadM();
@@ -355,26 +423,39 @@ function bindDavr(el, k, cb) { el.querySelectorAll(`[data-davr="${k}"] button`).
 const loading = (el) => (el.innerHTML = `<div class="card empty"><div class="spin" style="margin:auto"></div></div>`);
 const STAT = {
   async umumiy(V) {
+    if (!st.hd) { st.hd = daysBack(30); st.hg = today(); }
     loading(V);
-    const d = await api("hisobot", { kun: st.hk });
+    const d = await api("hisobot", { dan: st.hd, gacha: st.hg });
     const T = d.kun.reduce((a, k) => { for (const x in k) if (x !== "d") a[x] = (a[x] || 0) + k[x]; return a; }, {});
     const pr = (a, b) => (b ? ((a / b) * 100).toFixed(1).replace(".", ",") + "%" : "—");
     const mn = Object.entries(d.manba).sort((a, b) => b[1].n - a[1].n);
-    V.innerHTML = `<div class="tools"><div class="tabs" id="hk">${[7, 30, 90].map((k) => `<button data-k="${k}" class="${st.hk === k ? "on" : ""}">${k} kun</button>`).join("")}</div></div>
+    const dv = d.dan === d.gacha ? fdm(d.dan) : `${fdm(d.dan)} — ${fdm(d.gacha)}`, nk = d.kun.length;
+    const F = [["Botga keldi", T.yangi], ["Ilovaga kirdi", T.ilova], ["«Sotib olish»ni bosdi", T.bosdi], ["Chek yubordi", T.chek], ["To'lov tasdiqlandi", T.ok]];
+    const fmax = Math.max(1, ...F.map((x) => x[1] || 0)), mmax = Math.max(1, ...mn.map(([, v]) => v.n));
+    V.innerHTML = `<div class="frow" id="hdr">${drBar("hd", st.hd, st.hg, [[1, "Bugun"], [7, "7 kun"], [30, "30 kun"], [90, "90 kun"]]).replace(/<button class="chip x"[^>]*>[^<]*<\/button>/, "")}</div>
     <div class="kpis">
-      <div class="kpi"><div class="l">Botga yangi kelgan</div><div class="v">${so(T.yangi)}</div><div class="s">${st.hk} kunda</div></div>
+      <div class="kpi"><div class="l">Botga yangi kelgan</div><div class="v">${so(T.yangi)}</div><div class="s">${dv}</div></div>
       <div class="kpi"><div class="l">«Sotib olish»ni bosdi</div><div class="v">${so(T.bosdi)}</div><div class="s">${pr(T.bosdi, T.yangi)} kelganlardan</div></div>
       <div class="kpi"><div class="l">Tasdiqlangan to'lov</div><div class="v">${so(T.ok)}</div><div class="s">Konversiya ${pr(T.ok, T.yangi)} · bosganlardan ${pr(T.ok, T.bosdi)}</div></div>
       <div class="kpi"><div class="l">Tushum</div><div class="v">${so(T.summa)}<small>so'm</small></div><div class="s">${T.rad} ta rad etilgan</div></div>
     </div>
+    <div class="grid3">
+      <div class="card"><h3>Botga yangi kelganlar</h3><div class="sub">Kunlik, kishi</div><div class="chart" id="c1">${barsK(d.kun, "yangi", "Kunlik yangi kelganlar", 420)}</div></div>
+      <div class="card"><h3>Tasdiqlangan to'lovlar</h3><div class="sub">Kunlik, ta</div><div class="chart" id="c2">${barsK(d.kun, "ok", "Kunlik tasdiqlangan to'lovlar", 420)}</div></div>
+      <div class="card"><h3>Tushum</h3><div class="sub">Kunlik, so'm</div><div class="chart" id="c3">${barsK(d.kun, "summa", "Kunlik tushum", 420)}</div></div>
+    </div>
     <div class="grid2">
-      <div class="card"><h3>Kunlik</h3><div class="tw" style="max-height:520px;overflow:auto"><table><thead><tr><th>Kun</th><th class="n">Yangi</th><th class="n">Bosdi</th><th class="n">Chek</th><th class="n">To'lov</th><th class="n">Tushum</th></tr></thead><tbody>${d.kun.slice().reverse().map((k) => `<tr style="cursor:default"><td>${k.d.slice(8)}.${k.d.slice(5, 7)}</td><td class="n">${k.yangi}</td><td class="n">${k.bosdi}</td><td class="n">${k.chek}</td><td class="n"><b>${k.ok}</b></td><td class="n">${so(k.summa)}</td></tr>`).join("")}</tbody></table></div></div>
-      <div>
-        <div class="card"><h3>Manbalar</h3><div class="sub">Birinchi kelgan havola bo'yicha, ${st.hk} kun</div><table style="margin-top:8px"><thead><tr><th>Manba</th><th class="n">Keldi</th><th class="n">To'ladi</th><th class="n">%</th></tr></thead><tbody>${mn.map(([k, v]) => `<tr style="cursor:default"><td>${esc(k)}</td><td class="n">${so(v.n)}</td><td class="n"><b>${v.p}</b></td><td class="n">${pr(v.p, v.n)}</td></tr>`).join("") || `<tr><td colspan="4" class="empty">Ma'lumot yo'q</td></tr>`}</tbody></table></div>
-        <div class="card"><h3>Oylik</h3><table style="margin-top:8px"><thead><tr><th>Oy</th><th class="n">To'lov</th><th class="n">Tushum</th></tr></thead><tbody>${d.oy.map((o) => `<tr style="cursor:default"><td>${o.m}</td><td class="n">${o.ok}</td><td class="n"><b>${so(o.summa)}</b></td></tr>`).join("")}</tbody></table></div>
-      </div>
+      <div class="card"><h3>Voronka</h3><div class="sub">${dv} oralig'idagi harakatlar soni</div><div class="fun">${F.map(([t, v], i) => `<div class="r"><span>${t}</span><div class="bar"><i style="width:${Math.max(v ? 1.5 : 0, (v / fmax) * 100)}%"></i></div><span class="n"><b>${so(v)}</b>${i ? `<small>${pr(v, F[i - 1][1])}</small>` : ""}</span></div>`).join("")}</div><div class="sub" style="margin-top:10px">Kichik raqam — oldingi bosqichga nisbatan foiz.</div></div>
+      <div class="card"><h3>Manbalar</h3><div class="sub">Birinchi kelgan havola bo'yicha · ${dv}</div><div class="fun">${mn.map(([k, v]) => `<div class="r"><span>${esc(k)}</span><div class="bar"><i style="width:${Math.max(1.5, (v.n / mmax) * 100)}%"></i></div><span class="n"><b>${so(v.n)}</b><small>${v.p} to'ladi</small></span></div>`).join("") || `<div class="empty">Ma'lumot yo'q</div>`}</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Kunlik jadval</h3><div class="tw" style="max-height:420px;overflow:auto"><table><thead><tr><th>Kun</th><th class="n">Yangi</th><th class="n">Bosdi</th><th class="n">Chek</th><th class="n">To'lov</th><th class="n">Tushum</th></tr></thead><tbody>${d.kun.slice().reverse().map((k) => `<tr style="cursor:default"><td>${k.d.slice(8)}.${k.d.slice(5, 7)}</td><td class="n">${k.yangi}</td><td class="n">${k.bosdi}</td><td class="n">${k.chek}</td><td class="n"><b>${k.ok}</b></td><td class="n">${so(k.summa)}</td></tr>`).join("")}</tbody></table></div></div>
+      <div class="card"><h3>Oylik</h3><table style="margin-top:8px"><thead><tr><th>Oy</th><th class="n">To'lov</th><th class="n">Tushum</th></tr></thead><tbody>${d.oy.map((o) => `<tr style="cursor:default"><td>${o.m}</td><td class="n">${o.ok}</td><td class="n"><b>${so(o.summa)}</b></td></tr>`).join("")}</tbody></table></div>
     </div>`;
-    V.querySelectorAll("#hk button").forEach((b) => (b.onclick = () => { st.hk = +b.dataset.k; STAT.umumiy(V); }));
+    hookK($("#c1"), d.kun, (k) => `${so(k.yangi)} kishi keldi`);
+    hookK($("#c2"), d.kun, (k) => `${k.ok} ta to'lov`);
+    hookK($("#c3"), d.kun, (k) => `${so(k.summa)} so'm`);
+    bindDr($("#hdr"), "hd", (a, b) => { st.hd = a || daysBack(30); st.hg = b || today(); STAT.umumiy(V); });
   },
   async kanallar(V) {
     loading(V);
