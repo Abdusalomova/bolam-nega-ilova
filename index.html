@@ -286,7 +286,7 @@ function switchKid(id){store.set('cur',id);return loadKid(id).then(()=>{pingSoon
 const API=window.LB_CONF&&window.LB_CONF.url?window.LB_CONF.url+'/functions/v1/api':null;
 const SV={ok:false,chk:false,access:false,admin:false,acc0:false,me:null,kids:[],pay_on:false,karta_on:false,karta:null,tier:null,prem0:false,prices:{standart:149000,premium:189000},pold:250000,upgrade:100000,price:(window.PAY_CONF&&window.PAY_CONF.price)||250000,err:''};
 // 2026-12-17: «Onalar fikri» karuseli: serverdan (api me -> otz); so'zlar o'zgartirilmagan, faqat ism + bola yoshi
-function otzBox(){const z=SV.otz,L=(z&&z.list)||[];if(!z||!L.length)return '';const oy=d=>{if(!d)return '';const m=Math.max(1,Math.floor((Date.now()-Date.parse(d))/(30.44*864e5)));return m<=12?`, bolasi ${m} oylik`:''};
+function otzBox(){const z=SV.otz,L=(z&&z.list)||[];if(!z||!L.length)return '';const oy=d=>{if(!d)return '';const m=Math.max(1,Math.floor((Date.now()-Date.parse(d))/(30.44*864e5)));return m<12?`, bolasi ${m} oylik`:''};
  return `<div class="otzw"><p class="otzh">💬 Onalar fikri</p><p class="otzs">${z.n} ta ona baholadi: o'rtacha ${String(z.avg).replace('.',',')} ★</p><div class="otz" id="otz">${L.map(o=>`<div class="oc">${o.st>=4?`<span class="os">${'★'.repeat(o.st)}</span>`:''}<q>${esc(o.x)}</q><b>${esc(o.n)}${oy(o.d)}</b></div>`).join('')}</div><div class="otzd" id="otzd">${L.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`}
 function otzDot(e){const w=e.clientWidth+10,i=Math.round(e.scrollLeft/w),d=document.getElementById('otzd');if(d)[...d.children].forEach((x,j)=>x.classList.toggle('on',j===i))}
 document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='otz')otzDot(e.target)},true);
@@ -760,7 +760,7 @@ const V={
   <p class="foot">${UPG?"Tasdiqlangach, Premium bo'limlar shu zahoti ochiladi.":SV.pay_on?"To'lovdan keyin ilovaga qayting. Kirish avtomatik ochiladi.":SV.karta_on?"Chek tasdiqlangach, ilova shu zahoti ochiladi.":"Ilova pullik. Kirish faqat kod bilan ochiladi."}</p>${OFNOTE('To\'lov qilib yoki kirish kodini kiritib')}<p class="foot" style="margin-top:6px">To'lovda muammo bormi? <span role="link" data-fk="muammo" style="color:var(--terra);font-weight:700;text-decoration:underline;cursor:pointer">Bizga yozing</span></p>`},
  admin(){const st=ADM;return `
   <button class="back" data-go="bolalar">‹ Orqaga</button><p class="hi">Admin: kirish kodlari</p>
-  <div class="card" style="margin-top:12px"><p class="ttl">Yangi kod</p><p class="sub">Har bir kod bir kishiga, bir marta. Kod kiritgan odam ilovaga doimiy kiradi. Oila rejimi yo'q: har bir kishi o'z kodi bilan kiradi.</p>
+  <div class="card" style="margin-top:12px"><p class="ttl">Yangi kod</p><p class="sub">Har bir kod bir kishiga, bir marta. Kod kiritgan odam ilovaga 12 oy kiradi. Oila rejimi yo'q: har bir kishi o'z kodi bilan kiradi.</p>
    <label for="an">Izoh (kimga)</label><input id="an" maxlength="80" placeholder="Masalan: Malika, Click 09.12">
    <label for="at">Tarif</label><select id="at"><option value="premium">👑 Premium</option><option value="standart">Standart</option></select>
    <label for="ak">Nechta</label><select id="ak">${[1,2,3,5,10,20].map(n=>`<option>${n}</option>`).join('')}</select>
