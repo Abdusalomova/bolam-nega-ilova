@@ -205,6 +205,7 @@ td.n,th.n{text-align:right}
       <a data-p="tolov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>To'lovlar<span class="cnt hide" id="cnt"></span></a>
       <a data-p="mijoz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M16 4a4 4 0 0 1 0 8M22 21c0-3-2-6-5-7"/></svg>Mijozlar</a>
       <a data-p="hisobot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistika</a>
+      <a data-p="referal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3.5"/><circle cx="16.5" cy="9.5" r="3"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14 14.5c.8-.3 1.6-.5 2.5-.5 3 0 5.5 2.2 5.5 5.5"/></svg>Referal<span class="cnt hide" id="rcnt"></span></a>
       <a data-p="jurnal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>Jurnal</a>
     </nav>
     <div class="me"><div id="meE"></div><button id="pwB">Parolni o'zgartirish</button><br><button id="out">Chiqish</button></div>
@@ -238,7 +239,7 @@ const daysAgo = (d) => d ? (Date.now() - new Date(d)) / 864e5 : null;
 const fdot = (d) => { const x = daysAgo(d); return `<span class="dot ${x == null ? "d-n" : x <= 2 ? "d-g" : x <= 7 ? "d-a" : "d-r"}"></span>`; };
 const agoD = (d) => { const x = daysAgo(d); return x == null ? "hech qachon" : x < 1 ? (x * 24 < 1 ? Math.max(1, Math.round(x * 1440)) + " daq oldin" : Math.round(x * 24) + " soat oldin") : Math.round(x) === 1 ? "kecha" : Math.round(x) + " kun oldin"; };
 const ilovaOx = (u) => { const a = u.last_seen ? Date.parse(u.last_seen) : 0, b = u.f?.oxKun ? Date.parse(u.f.oxKun + "T12:00:00+05:00") : 0; const m = Math.max(a, b); return m ? new Date(m).toISOString() : null; };
-const AMAL = { tasdiq: "✅ Tasdiqladi", rad: "❌ Rad etdi", kirish_ber: "🔓 Kirish berdi", kirish_ol: "🔒 Kirishni olib tashladi", xarajat: "💵 Xarajat kiritdi", xarajat_ochir: "🗑 Xarajatni o'chirdi" };
+const AMAL = { tasdiq: "✅ Tasdiqladi", rad: "❌ Rad etdi", kirish_ber: "🔓 Kirish berdi", kirish_ol: "🔒 Kirishni olib tashladi", xarajat: "💵 Xarajat kiritdi", xarajat_ochir: "🗑 Xarajatni o'chirdi", ref_tolandi: "💸 Referal bonusini to'ladi", ref_rad: "↩️ Referal so'rovini rad etdi" };
 
 let sb = null, session = null;
 function toast(t, e) { const d = document.createElement("div"); d.className = "toast" + (e ? " e" : ""); d.textContent = t; $("#toasts").append(d); setTimeout(() => d.remove(), 3500); }
@@ -529,6 +530,22 @@ const STAT = {
   },
 };
 PAGES.jurnal = STAT.jurnal; delete STAT.jurnal;
+// 2026-12-19 Referal: yechib olish so'rovlari + taklif qilgan onalar
+PAGES.referal = async function (M) {
+  const d = await api("referal"), j = d.jami, yangi = d.sorov.filter((y) => y.holat === "yangi");
+  const rc = $("#rcnt"); if (rc) { rc.textContent = yangi.length; rc.classList.toggle("hide", !yangi.length); }
+  const kn = (k) => String(k || "").replace(/(\d{4})(?=\d)/g, "$1 ");
+  const HL = { yangi: `<span class="badge bd-tekshir">kutilmoqda</span>`, tolandi: `<span class="badge bd-ok">to'landi</span>`, rad: `<span class="badge bd-rad">rad</span>` };
+  M.innerHTML = head("Referal", "Dugona taklifi: har bir sotib olgan dugona uchun 20 000 so'm bonus (3 kundan keyin balansga)") + `
+  <div class="kpis"><div class="kpi"><div class="l">Havola orqali kelgan</div><div class="v">${so(j.kelgan)}</div><div class="s">yangi odam</div></div><div class="kpi"><div class="l">Sotib olgan dugonalar</div><div class="v">${so(j.tolagan)}</div><div class="s">jami bonus ${so(j.bonus)} so'm</div></div><div class="kpi"><div class="l">To'lanishi kerak</div><div class="v">${so(j.kutilmoqda)}<small>so'm</small></div><div class="s">${yangi.length} ta so'rov</div></div><div class="kpi"><div class="l">To'langan</div><div class="v">${so(j.tolandi)}<small>so'm</small></div><div class="s">kartalarga o'tkazilgan</div></div></div>
+  <div class="card"><h3>Yechib olish so'rovlari</h3><div class="sub">Pulni kartaga o'tkazgach "To'landi" ni bosing, mijozga botda xabar boradi</div>
+  ${d.sorov.length ? `<div class="tw"><table style="margin-top:8px"><thead><tr><th>#</th><th>Vaqt</th><th>Mijoz</th><th>Karta</th><th class="n">Summa</th><th>Holat</th><th></th></tr></thead><tbody>${d.sorov.map((y) => `<tr data-tg="${y.tg_id}"><td class="u">${y.id}</td><td>${dt(y.created_at)}</td><td>${esc(y.name || "?")} <span class="u">${y.tg_id}</span></td><td><b style="font-family:ui-monospace,monospace">${esc(kn(y.karta))}</b></td><td class="n"><b>${so(y.summa)}</b></td><td>${HL[y.holat] || esc(y.holat)}${y.sabab ? ` <span class="u">${esc(y.sabab)}</span>` : ""}${y.done_at ? ` <span class="u">${dt(y.done_at)}</span>` : ""}</td><td class="n">${y.holat === "yangi" ? `<button class="btn b-pri" data-rok="${y.id}">💸 To'landi</button> <button class="btn b-gh" data-rno="${y.id}">Rad</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Hozircha so'rov yo'q</div>`}</div>
+  <div class="card"><h3>Taklif qilgan onalar</h3>
+  ${d.taklif.length ? `<div class="tw"><table style="margin-top:8px"><thead><tr><th>Ona</th><th class="n">Kelgan</th><th class="n">Sotib olgan</th><th class="n">Tekshiruvda</th><th class="n">Balans</th><th class="n">To'langan</th></tr></thead><tbody>${d.taklif.map((t) => `<tr data-tg="${t.tg_id}"><td>${esc(t.name || "?")}${t.username ? ` <span class="u">@${esc(t.username)}</span>` : ""} <span class="u">${t.tg_id}</span></td><td class="n">${t.kelgan}</td><td class="n"><b>${t.tolagan}</b></td><td class="n">${t.kut ? so(t.kut) : "—"}</td><td class="n"><b>${so(t.balans)}</b></td><td class="n">${t.tolandi ? so(t.tolandi) : "—"}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Hali hech kim dugona taklif qilmagan</div>`}</div>`;
+  M.querySelectorAll("tbody tr").forEach((x) => (x.onclick = (e) => { if (e.target.closest("button")) return; +x.dataset.tg && mijozDr(+x.dataset.tg); }));
+  M.querySelectorAll("[data-rok]").forEach((b) => (b.onclick = async () => { const y = d.sorov.find((s) => s.id === +b.dataset.rok); const ok = await modal(`<h4>${so(y.summa)} so'm o'tkazildimi?</h4><p>Karta: <b>${esc(kn(y.karta))}</b><br>${esc(y.name || "")}</p><p>Tasdiqlasangiz, mijozga "bonusingiz o'tkazildi" xabari boradi.</p>`, () => api("ref_tolandi", { id: y.id }), "💸 Ha, to'ladim"); if (ok) { toast("Belgilandi ✅"); render(); } }));
+  M.querySelectorAll("[data-rno]").forEach((b) => (b.onclick = async () => { const ok = await modal(`<h4>So'rovni rad etasizmi?</h4><p>Bonus mijoz balansiga qaytadi, botda sabab bilan xabar boradi.</p><label>Sabab (majburiy)</label><input class="in" id="rs" maxlength="200" placeholder="masalan: karta raqami noto'g'ri">`, (m) => api("ref_rad", { id: +b.dataset.rno, sabab: m.querySelector("#rs").value }), "Rad etish", "b-no"); if (ok) { toast("Rad etildi"); render(); } }));
+};
 let pagerCb = null;
 function pager(d, p, cb) { pagerCb = cb; const n = Math.ceil(d.total / d.per); return n > 1 ? `<div class="pager">${p * d.per + 1}–${Math.min(d.total, (p + 1) * d.per)} / ${so(d.total)} <button class="btn b-gh" data-pg="${p - 1}" ${p ? "" : "disabled"}>‹</button><button class="btn b-gh" data-pg="${p + 1}" ${p + 1 < n ? "" : "disabled"}>›</button></div>` : ""; }
 function bindPager(el) { const cb = pagerCb; el.querySelectorAll("[data-pg]").forEach((b) => (b.onclick = () => cb(+b.dataset.pg))); }
