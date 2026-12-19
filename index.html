@@ -927,7 +927,7 @@ function burst(){const c=document.createElement('canvas'),W=innerWidth,H=innerHe
 let xNew=-1;
 function playCard(o,name,text){const A=acMake(o),c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');let st=performance.now(),run=true,rec=false;
  if(JCAP){const f=JCAP;JCAP=null;acDraw(A,x,AC_T,o.img);f(c);return}
- const m=document.createElement('div');m.className='modal';m.innerHTML=`<div><div style="position:relative"><canvas style="width:100%;max-height:58vh;object-fit:contain;display:block;border-radius:12px"></canvas></div><button class="btn" data-pc="v">🎬 Video qilib ulashish</button><div class="row2"><button class="btn alt" data-pc="i" style="margin:0">🖼 Rasm</button><button class="btn alt" data-pc="x" style="margin:0">Yopish</button></div>${PAID()&&S.profile?'<button class="btn alt" data-pc="j">👨‍👩‍👧 Jamiyatga ulashish</button>':''}<p class="sub" id="pcs" style="margin:8px 0 0">Instagram Stories'ga joylang va @bolam.nega ni belgilang!</p></div>`;
+ const m=document.createElement('div');m.className='modal';m.innerHTML=`<div><div style="position:relative"><canvas style="width:100%;max-height:58vh;object-fit:contain;display:block;border-radius:12px"></canvas></div><button class="btn" data-pc="v">🎬 Video qilib ulashish</button><div class="row2"><button class="btn alt" data-pc="i" style="margin:0">🖼 Rasm</button><button class="btn alt" data-pc="x" style="margin:0">Yopish</button></div>${S.profile?'<button class="btn alt" data-pc="j">👨‍👩‍👧 Jamiyatga ulashish</button>':''}<p class="sub" id="pcs" style="margin:8px 0 0">Instagram Stories'ga joylang va @bolam.nega ni belgilang!</p></div>`;
  const view=m.querySelector('canvas');view.width=540;view.height=960;const vx=view.getContext('2d');
  const loop=()=>{if(!run)return;const t=((performance.now()-st)/1000);const tt=rec?t:t%(AC_T+1.2);acDraw(A,x,Math.min(tt,AC_T),o.img);vx.drawImage(c,0,0,540,960);requestAnimationFrame(loop)};loop();
  const close=()=>{run=false;m.remove()};
@@ -1465,7 +1465,7 @@ const J_CSS=`<style>
 </style>`;
 V.jam=function(){if(!JM.g)JM.g=jMyG();const g=JM.g,my=jMyG();setTimeout(()=>{const b=document.querySelector('.jgs [aria-pressed=true]');if(!b)return;const c=b.parentElement;if(JM._sg!==g){JM._sg=g;c.scrollLeft=0;JM._sl=b.getBoundingClientRect().left-c.getBoundingClientRect().left-c.clientWidth/2+b.offsetWidth/2}c.scrollLeft=JM._sl||0;c.onscroll=()=>{JM._sl=c.scrollLeft}},0);
  const gs='';
- if(!PAID()&&!SV.admin){if(!JM.pv&&!JM.load&&!JM.err)setTimeout(()=>jLoad(),0);const P=JM.pv?JM.pv.posts:[];
+ if(false/*2026-12-19 jamiyat bepul*/){if(!JM.pv&&!JM.load&&!JM.err)setTimeout(()=>jLoad(),0);const P=JM.pv?JM.pv.posts:[];
   return J_CSS+`<p class="hi">Ota-onalar jamiyati</p><p class="sub">Boshqa ota-onalar bilan savol-javob, tajriba va quvonchli lahzalar.</p>${gs}
   ${JM.load&&!JM.pv?'<div class="card"><p class="sub">Yuklanmoqda…</p></div>':''}
   ${P.length?`<p class="ttl" style="margin:4px 0 8px">Guruhdagi eng foydali postlar</p>${P.slice(0,2).map(p=>jPost(p,false,true)).join('')}${P[2]?`<div class="jlock">${jPost(P[2],false,true)}</div>`:''}`:JM.pv?`<div class="card"><p class="sub">Hali post yo'q. Birinchi bo'lib savol bering!</p></div>`:''}
@@ -1533,7 +1533,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!el||el.id!=='jyp')r
 document.addEventListener('click',e=>{if(tab!=='jam'&&!e.target.closest('[data-jsho]'))return;
  const el=e.target.closest('[data-jg],[data-js],[data-jf],[data-jo],[data-jr],[data-jv],[data-jm3],[data-jy],[data-jt],[data-jmz],[data-jsend],[data-jb],[data-jiz],[data-jjoin],[data-jch],[data-jmo],[data-jrl],[data-jpay],[data-jq],[data-jok],[data-jbir],[data-junv],[data-jvadd],[data-jimg],[data-jsho]');if(!el)return;const d=el.dataset;
  if('jpay' in d){payw('Ota-onalar jamiyati');return}
- if(!PAID()&&!SV.admin){if('jg' in d){JM.g=d.jg;JM.pv=null;jLoad();render()}return}
+ if(false/*2026-12-19 jamiyat bepul*/){if('jg' in d){JM.g=d.jg;JM.pv=null;jLoad();render()}return}
  if('jg' in d){if(JM.g===d.jg)return;JM.g=d.jg;JM.posts=null;JM.ch=null;JM.pv=null;haptic();render();return}
  if('js' in d){JM.sort=d.js;JM.posts=null;if(d.js==='ch')JM.ch=null;render();return}
  if('jf' in d){JM.tf=d.jf;JM.posts=null;render();return}
@@ -1569,7 +1569,7 @@ document.addEventListener('click',e=>{if(tab!=='jam'&&!e.target.closest('[data-j
  if('jch' in d){const [act,k]=d.jch.split(':');if(!JM.busy)jChLoad(act,k);return}
 },true);
 // bot xabaridagi tugma: ?jam=<post id> bilan ochiladi
-(function(){const q=new URLSearchParams(location.search).get('jam');if(q==null)return;let n=0;const t=setInterval(()=>{n++;if(n>60){clearInterval(t);return}if(!SV.chk||!S.profile)return;clearInterval(t);if(!PAID()&&!SV.admin){go('jam');return}tab='jam';JM.g=jMyG();if(+q>0)jOpen(+q);else render()},500)})();
+(function(){const q=new URLSearchParams(location.search).get('jam');if(q==null)return;let n=0;const t=setInterval(()=>{n++;if(n>60){clearInterval(t);return}if(!SV.chk||!S.profile)return;clearInterval(t);if(false/*2026-12-19 jamiyat bepul*/){go('jam');return}tab='jam';JM.g=jMyG();if(+q>0)jOpen(+q);else render()},500)})();
 
 function render(){if(tab==='oferta'){view.innerHTML=V.oferta();document.getElementById('tabs').hidden=true;const c=document.getElementById('ofc'),b=document.getElementById('ofb');if(c)c.onchange=()=>{b.disabled=!c.checked;b.style.opacity=c.checked?1:.5};view.scrollTop=0;return}if(!PAID()){if(!inTG||!SV.chk||!SV.ok){if(tab!=='tolov'){tab='tolov';AUTOT=1}}else{if(AUTOT&&tab==='tolov')tab=S.testDate?'bugun':HOM()?'kut':'xush';AUTOT=0;if(['admin','stat'].includes(tab))tab=S.testDate?'bugun':'xush';if(!S.profile&&!['setup','tolov','xush','fikr'].includes(tab))tab='setup';else if(S.profile&&!S.testDate&&!FREE.includes(tab)&&tab!=='kut')tab=HOM()?'kut':'xush';if(tab==='xush'&&HOM())tab='kut';if(tab==='kut'&&!HOM())tab='xush'}}else{if((tab==='admin'||tab==='stat')&&!SV.admin)tab='bugun';if(!S.profile&&tab!=='setup'&&tab!=='admin'&&tab!=='stat')tab='setup';if(tab==='tolov'&&!PREV&&(PREM()||!UPGO))tab=S.profile?'bugun':'setup'}
  view.innerHTML=V[tab]();
