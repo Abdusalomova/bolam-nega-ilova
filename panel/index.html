@@ -548,6 +548,33 @@ PAGES.referal = async function (M) {
   M.querySelectorAll("[data-rno]").forEach((b) => (b.onclick = async () => { const ok = await modal(`<h4>So'rovni rad etasizmi?</h4><p>Bonus mijoz balansiga qaytadi, botda sabab bilan xabar boradi.</p><label>Sabab (majburiy)</label><input class="in" id="rs" maxlength="200" placeholder="masalan: karta raqami noto'g'ri">`, (m) => api("ref_rad", { id: +b.dataset.rno, sabab: m.querySelector("#rs").value }), "Rad etish", "b-no"); if (ok) { toast("Rad etildi"); render(); } }));
 };
 // 2026-12-19 Ota-onalar jamiyati: moderatsiya
+// 2026-12-21: haftaning top-3 · Instagram stories (faqat rozi bo'lganlar)
+function igStory(L, hafta) {
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1920; const x = c.getContext("2d"), F = "Nunito,system-ui,sans-serif";
+  let g = x.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, "#fdf1e6"); g.addColorStop(1, "#f6dcc8"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  x.globalAlpha = .08; x.fillStyle = "#c0533a"; for (let i = 0; i < 36; i++) { x.beginPath(); x.arc((i * 311) % 1080, (i * 577) % 1920, 14 + (i % 4) * 10, 0, 7); x.fill(); } x.globalAlpha = 1;
+  x.textAlign = "center"; x.fillStyle = "#8a6a52"; x.font = "800 40px " + F; x.fillText("«BOLAM NEGA» ILOVASI", 540, 220);
+  x.font = "150px system-ui,'Apple Color Emoji','Segoe UI Emoji'"; x.fillText("👑", 540, 420);
+  x.fillStyle = "#2b2b2b"; x.font = "900 84px " + F; x.fillText("Haftaning eng faol", 540, 560); x.fillText("ota-onalari", 540, 660);
+  const d0 = new Date(hafta + "T00:00:00"), d1 = new Date(d0.getTime() + 6 * 864e5), f = (d) => String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0");
+  x.fillStyle = "#8a6a52"; x.font = "700 40px " + F; x.fillText(f(d0) + " – " + f(d1) + "." + d1.getFullYear(), 540, 730);
+  const M = { 1: ["🥇", "#e2b04a"], 2: ["🥈", "#a9b4bd"], 3: ["🥉", "#c98a5a"] };
+  L.forEach((r, i) => { const y = 840 + i * 250; x.fillStyle = "#fff"; x.beginPath(); x.roundRect ? x.roundRect(110, y, 860, 200, 40) : x.rect(110, y, 860, 200); x.fill(); x.strokeStyle = M[r.orin][1]; x.lineWidth = 6; x.stroke();
+    x.textAlign = "left"; x.font = "110px system-ui,'Apple Color Emoji','Segoe UI Emoji'"; x.fillText(M[r.orin][0], 150, y + 140);
+    let fs = 70; x.font = "900 " + fs + "px " + F; const nm = String(r.ism || "").slice(0, 22); while (x.measureText(nm).width > 560 && fs > 40) { fs -= 4; x.font = "900 " + fs + "px " + F; }
+    x.fillStyle = "#2b2b2b"; x.fillText(nm, 300, y + 95); x.fillStyle = "#3f9c7c"; x.font = "800 42px " + F; x.fillText(r.orin + "-o'rin · " + r.pts + " ball", 300, y + 155); x.textAlign = "center"; });
+  x.fillStyle = "#2b2b2b"; x.font = "800 46px " + F; x.fillText("Tabriklaymiz! 💛", 540, 1650);
+  x.fillStyle = "#3f9c7c"; x.beginPath(); x.roundRect ? x.roundRect(170, 1720, 740, 100, 50) : x.rect(170, 1720, 740, 100); x.fill();
+  x.fillStyle = "#fff"; x.font = "900 40px " + F; x.fillText("Siz ham qo'shiling · havola profilda", 540, 1784);
+  return c;
+}
+function igCard(ig) {
+  if (!ig.length) return `<div class="card"><h3>👑 Haftaning top-3 · Instagram</h3><div class="sub">Har dushanba 10:00 da (Toshkent) o'tgan haftaning top-3 ota-onasiga botda rozilik so'rovi boradi. Javoblar shu yerda chiqadi.</div></div>`;
+  const W = [...new Set(ig.map((r) => r.hafta))];
+  const RZ = (r) => r.rozi === true ? `<span class="badge bd-ok">rozi</span>` : r.rozi === false ? `<span class="badge bd-rad">rozi emas</span>` : `<span class="badge bd-tekshir">javob kutilmoqda</span>`;
+  return `<div class="card"><h3>👑 Haftaning top-3 · Instagram</h3><div class="sub">Stories rasmiga faqat rozi bo'lganlar tushadi.</div>${W.map((w) => { const L = ig.filter((r) => r.hafta === w), ok = L.filter((r) => r.rozi === true);
+    return `<div style="margin-top:12px"><b>${esc(w)} haftasi</b><div class="tw"><table style="margin-top:6px"><thead><tr><th>O'rin</th><th>Ism</th><th class="n">Ball</th><th>Rozilik</th></tr></thead><tbody>${L.map((r) => `<tr><td>${r.orin}</td><td>${esc(r.ism || "?")}</td><td class="n">${r.pts}</td><td>${RZ(r)}</td></tr>`).join("")}</tbody></table></div>${ok.length ? `<button class="btn" data-igs="${esc(w)}" style="margin-top:8px">🖼 Stories rasmini yuklab olish (${ok.length} kishi)</button>` : ""}</div>`; }).join("")}</div>`;
+}
 PAGES.jamiyat = async function (M) {
   const d = await api("jamiyat"), s = d.stat, yash = d.shikoyat.filter((r) => r.holat === "yashir").length;
   const jc = $("#jcnt"); if (jc) { jc.textContent = yash; jc.classList.toggle("hide", !yash); }
@@ -557,6 +584,7 @@ PAGES.jamiyat = async function (M) {
   const tbl = (L, bo) => L.length ? `<div class="tw"><table style="margin-top:8px"><thead><tr><th>Vaqt</th><th>Turi</th><th>Muallif</th><th>Matn</th><th class="n">🚩</th><th>Holat</th><th></th></tr></thead><tbody>${L.map(row).join("")}</tbody></table></div>` : `<div class="empty">${bo}</div>`;
   M.innerHTML = head("Jamiyat", "Ota-onalar jamiyati: shikoyatlar, so'nggi postlar va bloklanganlar") + `
   <div class="kpis"><div class="kpi"><div class="l">A'zolar</div><div class="v">${so(s.azo)}</div><div class="s">jamiyatga qo'shilgan</div></div><div class="kpi"><div class="l">Bugun post</div><div class="v">${so(s.bugun)}</div><div class="s">7 kunda ${so(s.post7)} ta</div></div><div class="kpi"><div class="l">Javoblar</div><div class="v">${so(s.izoh7)}</div><div class="s">oxirgi 7 kun</div></div><div class="kpi"><div class="l">Challenge</div><div class="v">${so(s.ch)}</div><div class="s">30 kunda qatnashgan</div></div></div>
+  ${igCard(d.ig || [])}
   <div class="card"><h3>Shikoyat qilinganlar</h3><div class="sub">3 ta shikoyatdan keyin post avtomatik yashiriladi. Ko'rib chiqing: qaytaring yoki o'chiring.</div>${tbl(d.shikoyat, "Shikoyat yo'q 🎉")}</div>
   <div class="card"><h3>So'nggi postlar</h3>${tbl(d.songgi, "Hali post yo'q")}</div>
   <div class="card"><h3>Bloklanganlar</h3>${d.ban.length ? `<div class="tw"><table style="margin-top:8px"><thead><tr><th>Kim</th><th>Qachongacha</th><th>Sabab</th><th></th></tr></thead><tbody>${d.ban.map((b) => `<tr><td>${esc(b.ism || "?")} <span class="u">${b.tg_id}</span></td><td>${dd(b.ban_until)}</td><td>${esc(b.ban_sabab || "")}</td><td class="n"><button class="btn b-gh" data-ju="${b.tg_id}">Blokdan chiqarish</button></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Hech kim bloklanmagan</div>`}</div>`;
@@ -566,6 +594,7 @@ PAGES.jamiyat = async function (M) {
     if (act === "ochir") { const ok = await modal(`<h4>O'chirasizmi?</h4><p>Post hamma uchun yo'qoladi.</p>`, () => api("jam_hal", { act, iz: iz === "1", id: +id }), "🗑 O'chirish", "b-no"); if (ok) { toast("O'chirildi"); render(); } return; }
     try { await api("jam_hal", { act, iz: iz === "1", id: +id }); toast("Bajarildi ✅"); render(); } catch (e) { toast(e.message, 1); }
   }));
+  M.querySelectorAll("[data-igs]").forEach((b) => (b.onclick = () => { const w = b.dataset.igs, c = igStory((d.ig || []).filter((r) => r.hafta === w && r.rozi === true), w); const l = document.createElement("a"); l.download = "top3-" + w + ".png"; l.href = c.toDataURL("image/png"); l.click(); }));
   M.querySelectorAll("[data-ju]").forEach((b) => (b.onclick = async () => { try { await api("jam_unban", { tg_id: +b.dataset.ju }); toast("Blokdan chiqarildi"); render(); } catch (e) { toast(e.message, 1); } }));
 };
 let pagerCb = null;
