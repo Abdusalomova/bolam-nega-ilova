@@ -161,6 +161,24 @@ td.n,th.n{text-align:right}
 .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
 .mini div{background:#f8f5f1;border-radius:10px;padding:10px 12px}.mini b{display:block;font-size:18px}.mini span{color:var(--ink3);font-size:12px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px;background:#fff}
+/* yozishma */
+.dtabs{display:flex;gap:6px;margin:-18px -22px 14px;padding:12px 22px;position:sticky;top:-18px;background:#fff;z-index:2}
+.dtabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font-weight:650;color:var(--ink2);cursor:pointer}
+.dtabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chat{display:flex;flex-direction:column;gap:8px}
+.chat .kun{align-self:center;font-size:12px;color:var(--ink3);background:#f1ece5;border-radius:99px;padding:3px 12px;margin:8px 0 2px}
+.chat .hol{align-self:center;font-size:12.5px;color:var(--ink3);text-align:center}
+.msg{max-width:84%;border-radius:14px;padding:9px 12px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.msg .tx{white-space:pre-wrap}
+.msg .kim{font-size:11.5px;font-weight:700;margin-bottom:3px}
+.msg .vt{font-size:11px;color:var(--ink3);text-align:right;margin-top:4px}
+.msg.mijoz{align-self:flex-start;background:#f1ece5;border-bottom-left-radius:4px}.msg.mijoz .kim{color:var(--brand)}
+.msg.bot{align-self:flex-end;background:#fff;border:1px solid var(--line);border-bottom-right-radius:4px}.msg.bot .kim{color:var(--ink3)}
+.msg.jamoa{align-self:flex-end;background:#e3f1ea;border-bottom-right-radius:4px}.msg.jamoa .kim{color:#2c7a5b}
+.msg .tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}.msg .tg span{border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:12px;color:var(--ink2);background:#fff}
+.msg img,.msg video{display:block;max-width:100%;max-height:320px;border-radius:9px;margin-bottom:5px}.msg audio{display:block;width:240px;max-width:100%;margin-bottom:4px}
+.msg .fl{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:600;font-size:13px;margin-bottom:4px}
+.msg .yq{color:var(--red);font-size:12px;margin-top:4px}
 /* mobile */
 @media (max-width:900px){
   .shell{grid-template-columns:1fr}
@@ -407,8 +425,12 @@ const PAGES = {
       const hd = paidTab ? `<th>Mijoz</th><th>To'lagan</th><th>Ilovaga oxirgi kirgan</th><th>Oxirgi dars</th><th>Botda oxirgi · manba</th><th>Kirish</th>` : `<th>Mijoz</th><th>Kirish</th><th>Kelgan · manba</th><th>Ilovaga oxirgi</th><th>Test</th><th class="n">Dars</th><th>To'lov holati</th>`;
       const fl = [st.md || st.mg ? `${(TUR.find((x) => x[0] === st.mt) || [])[1]}: ${st.md === st.mg ? fdm(st.md) : (fdm(st.md) || "…") + " — " + (fdm(st.mg) || "bugun")}` : "", st.mm ? "Manba: " + kNom(st.mm) : "", st.mk ? QN[st.mk] : ""].filter(Boolean).join(" · ");
       $("#mt").innerHTML = d.rows.length ? `<div class="sub" style="margin-bottom:6px">${fl ? `<b style="color:#1f2328">${esc(fl)}</b> · ` : ""}${so(d.total)} ta mijoz · <span class="dot d-g"></span>2 kungacha <span class="dot d-a"></span>3–7 kun <span class="dot d-r"></span>7+ kun</div><div class="tw"><table><thead><tr>${hd}</tr></thead><tbody>${d.rows.map(paidTab ? rowP : rowU).join("")}</tbody></table></div>${pager(d, st.mp, (p) => { st.mp = p; loadM(); })}` : `<div class="empty">Hech kim topilmadi</div>`;
+      if (d.botdan?.length) {
+        const bh = `<div class="sub" style="margin:${d.rows.length ? 18 : 0}px 0 6px"><b style="color:#1f2328">Bot obunachilari orasidan topilganlar</b></div><div class="tw"><table><thead><tr><th>Mijoz</th><th>Botda oxirgi</th><th>Ilova</th></tr></thead><tbody>${d.botdan.map((u) => `<tr data-id="${u.tg_id}"><td><div class="nm">${esc(u.name || "?")}</div><div class="u">${u.username ? "@" + esc(u.username) + " · " : ""}${u.tg_id}</div></td><td>${fdot(u.last_seen)}${agoD(u.last_seen)}</td><td>${u.ilovada ? "ochgan" : `<span class="u">hali ochmagan</span>`}</td></tr>`).join("")}</tbody></table></div>`;
+        $("#mt").innerHTML = (d.rows.length ? $("#mt").innerHTML : "") + bh;
+      }
       $("#mt").querySelectorAll("tbody tr").forEach((x) => (x.onclick = () => mijozDr(+x.dataset.id)));
-      if (!d.rows.length && fl) $("#mt").innerHTML = `<div class="sub" style="margin-bottom:6px"><b style="color:#1f2328">${esc(fl)}</b></div><div class="empty">Bu filtr bo'yicha hech kim topilmadi</div>`;
+      if (!d.rows.length && !d.botdan?.length && fl) $("#mt").innerHTML = `<div class="sub" style="margin-bottom:6px"><b style="color:#1f2328">${esc(fl)}</b></div><div class="empty">Bu filtr bo'yicha hech kim topilmadi</div>`;
       bindPager($("#mt"));
     }
     await loadM();
@@ -662,6 +684,8 @@ async function mijozDr(tg) {
     const d = await api("mijoz", { tg_id: tg }), u = d.user || {}, b = d.bot || {};
     $("#dt").textContent = u.name || b.name || "Mijoz";
     $("#db").innerHTML = `
+      <div class="dtabs" id="dtb"><button class="on" data-k="info">Ma'lumot</button><button data-k="yoz">💬 Yozishma</button></div>
+      <div id="dy" class="hide"></div><div id="di">
       <dl class="kv">
         <dt>Kirish</dt><dd>${kirish(u)}</dd>
         <dt>Tarif</dt><dd>${u.sub_until ? (u.tier === "standart" ? "Standart" : "Premium") : "—"}</dd>
@@ -678,7 +702,13 @@ async function mijozDr(tg) {
       ${d.dars.oxirgi.length ? `<div class="sec">Oxirgi ko'rilgan darslar</div><div class="hist">${d.dars.oxirgi.map((x) => `<div><span>${dt(x.at)}</span>${esc(x.fayl || "")}</div>`).join("")}</div>` : ""}
       <div class="sec">To'lovlar</div>
       <div class="hist">${d.tolovlar.length ? d.tolovlar.map((x) => `<div style="cursor:pointer" data-id="${x.id}"><span>#${x.id}</span>${so(x.amount)} so'm · ${badge(x.state)} <span class="u" style="width:auto">${dt(x.receipt_at || x.created_at)}</span></div>`).join("") : `<div class="u">To'lov yo'q</div>`}</div>
-      ${d.harakat.length ? `<div class="sec">Panel harakatlari</div><div class="hist">${d.harakat.map((a) => `<div><span>${dt(a.created_at)}</span>${AMAL[a.amal] || a.amal}${a.yangi?.sub_until ? " → " + (UMR(a.yangi.sub_until) ? "doimiy" : dd(a.yangi.sub_until)) : ""}${a.izoh ? ` <span class="u" style="width:auto">«${esc(a.izoh)}»</span>` : ""}</div>`).join("")}</div>` : ""}`;
+      ${d.harakat.length ? `<div class="sec">Panel harakatlari</div><div class="hist">${d.harakat.map((a) => `<div><span>${dt(a.created_at)}</span>${AMAL[a.amal] || a.amal}${a.yangi?.sub_until ? " → " + (UMR(a.yangi.sub_until) ? "doimiy" : dd(a.yangi.sub_until)) : ""}${a.izoh ? ` <span class="u" style="width:auto">«${esc(a.izoh)}»</span>` : ""}</div>`).join("")}</div>` : ""}</div>`;
+    $("#dtb").querySelectorAll("button").forEach((x) => (x.onclick = () => {
+      const yo = x.dataset.k === "yoz";
+      $("#dtb").querySelectorAll("button").forEach((y) => y.classList.toggle("on", y === x));
+      $("#di").classList.toggle("hide", yo); $("#dy").classList.toggle("hide", !yo); $("#df").classList.toggle("hide", yo);
+      if (yo) yozDr($("#dy"), tg, (u.name || b.name || "Mijoz").split(" ")[0]);
+    }));
     $("#db").querySelectorAll("[data-id]").forEach((x) => (x.onclick = () => tolovDr(+x.dataset.id)));
     const f = $("#df"); f.classList.remove("hide");
     const active = u.sub_until && new Date(u.sub_until) > new Date();
@@ -686,6 +716,45 @@ async function mijozDr(tg) {
     $("#brB") && ($("#brB").onclick = () => berModal(tg, u));
     $("#olB") && ($("#olB").onclick = () => olModal(tg, u));
   } catch (e) { $("#db").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+// ---------- yozishma: faqat o'qish, mijozga hech narsa yuborilmaydi ----------
+const YZ_IZ = { bot: "Bot", avtomatik: "Bot · avtomatik xabar", eslatma: "Bot · eslatma", jamiyat: "Bot · jamiyat", panel: "Bot", "to'lov": "Bot", eski: "Bot · avtomatik xabar" };
+const YZ_FL = { rasm: "🖼 Rasmni ochish", chek: "🧾 Chekni ochish", fayl: "📄 Faylni ochish", ovoz: "🎤 Ovozli xabarni eshitish", video: "🎬 Videoni ochish" };
+async function yozDr(el, tg, ism) {
+  let faqat = false, eng = 0, rows = [];
+  const kunN = (d) => { const k = ymd(d); return k === today() ? "Bugun" : k === ymd(Date.now() - 864e5) ? "Kecha" : dd(d); };
+  const hm = (d) => new Date(d).toLocaleTimeString("ru-RU", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+  const one = (m) => {
+    if (m.tur === "holat") return `<div class="hol">${esc(m.matn)} · ${hm(m.at)}</div>`;
+    const kim = m.kim === "mijoz" ? esc(ism) + (m.tur === "ilova" ? " · ilovadan yozdi" : m.tur === "tugma" ? " · tugmani bosdi" : "") : m.kim === "jamoa" ? "Jamoa javobi" + (m.izoh ? " · " + esc(m.izoh) : "") : YZ_IZ[m.izoh] || "Bot";
+    const tx = m.tur === "tugma" ? `👆 ${esc(m.matn)}` : m.matn ? esc(m.matn) : m.fayl ? "" : m.tur === "stiker" ? "Stiker" : "Boshqa turdagi xabar";
+    return `<div class="msg ${m.kim}"><div class="kim">${kim}</div>${m.fayl ? `<div data-f="${m.id}" data-t="${m.tur}"><button class="fl">${YZ_FL[m.tur] || "📄 Faylni ochish"}</button></div>` : ""}<div class="tx">${tx}</div>${m.tugma?.length ? `<div class="tg">${m.tugma.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : ""}${m.ok ? "" : `<div class="yq">⚠️ Mijozga yetib bormadi</div>`}<div class="vt">${hm(m.at)}</div></div>`;
+  };
+  const draw = (yana) => {
+    let k = "";
+    el.innerHTML = `<div class="chips" style="margin-bottom:12px"><button class="chip ${faqat ? "" : "on"}" data-q="0">Hammasi</button><button class="chip ${faqat ? "on" : ""}" data-q="1">Bot xabarlarisiz</button></div><div class="chat">${yana ? `<button class="btn b-gh" id="yo">↑ Oldingi xabarlar</button>` : ""}${rows.length ? rows.map((m) => { const n = kunN(m.at), h = n !== k ? `<div class="kun">${n}</div>` : ""; k = n; return h + one(m); }).join("") : `<div class="empty">Hali yozishma yo'q</div>`}</div><div class="note">🔒 Bu yozishmani faqat siz ko'rasiz. Vaqtlar Toshkent bo'yicha.</div>`;
+    el.querySelectorAll("[data-q]").forEach((x) => (x.onclick = () => { faqat = x.dataset.q === "1"; eng = 0; rows = []; load(); }));
+    $("#yo", el) && ($("#yo", el).onclick = (e) => { e.currentTarget.disabled = true; load(); });
+    el.querySelectorAll("[data-f]").forEach((x) => ($("button", x).onclick = async (e) => {
+      e.currentTarget.disabled = true;
+      try {
+        const bl = await (await api("yz_fayl", { id: +x.dataset.f }, true)).blob(), url = URL.createObjectURL(bl);
+        x.innerHTML = bl.type.startsWith("image/") ? `<a href="${url}" target="_blank"><img src="${url}" alt="Rasm"></a>` : bl.type.startsWith("audio/") ? `<audio controls src="${url}"></audio>` : bl.type.startsWith("video/") ? `<video controls src="${url}"></video>` : `<a href="${url}" target="_blank" ${bl.type === "application/pdf" ? "" : "download"}>📄 Faylni ochish</a>`;
+      } catch (er) { $("button", x).disabled = false; toast("Faylni yuklab bo'lmadi: " + er.message, 1); }
+    }));
+  };
+  async function load() {
+    const D = $("#db"), birinchi = !eng, bal = D.scrollHeight - D.scrollTop, f0 = faqat;
+    if (birinchi) el.innerHTML = `<div class="empty"><div class="spin" style="margin:auto"></div></div>`;
+    try {
+      const d = await api("yozishma", { tg_id: tg, faqat, oldin: eng || undefined });
+      if (!el.isConnected || f0 !== faqat) return;
+      rows = [...d.rows.slice().reverse(), ...rows]; eng = rows[0]?.id || 0;
+      draw(d.yana);
+      D.scrollTop = birinchi ? D.scrollHeight : D.scrollHeight - bal;
+    } catch (e) { if (birinchi) el.innerHTML = `<div class="empty">${esc(e.message)}</div>`; else { toast(e.message, 1); $("#yo", el) && ($("#yo", el).disabled = false); } }
+  }
+  await load();
 }
 async function berModal(tg, u) {
   const ok = await modal(`<h4>${tg ? "Kirish berish" : "Yangi mijozga kirish berish"}</h4>
