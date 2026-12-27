@@ -583,8 +583,8 @@ function igStory(L, hafta) {
   const M = { 1: ["🥇", "#e2b04a"], 2: ["🥈", "#a9b4bd"], 3: ["🥉", "#c98a5a"] };
   L.forEach((r, i) => { const y = 840 + i * 250; x.fillStyle = "#fff"; x.beginPath(); x.roundRect ? x.roundRect(110, y, 860, 200, 40) : x.rect(110, y, 860, 200); x.fill(); x.strokeStyle = M[r.orin][1]; x.lineWidth = 6; x.stroke();
     x.textAlign = "left"; x.font = "110px system-ui,'Apple Color Emoji','Segoe UI Emoji'"; x.fillText(M[r.orin][0], 150, y + 140);
-    let fs = 70; x.font = "900 " + fs + "px " + F; const nm = String(r.ism || "").slice(0, 22); while (x.measureText(nm).width > 560 && fs > 40) { fs -= 4; x.font = "900 " + fs + "px " + F; }
-    x.fillStyle = "#2b2b2b"; x.fillText(nm, 300, y + 95); x.fillStyle = "#3f9c7c"; x.font = "800 42px " + F; x.fillText(r.orin + "-o'rin · " + r.pts + " ball", 300, y + 155); x.textAlign = "center"; });
+    let fs = 70; x.font = "900 " + fs + "px " + F; const nm = String(r.ism_k || r.ism || "").slice(0, 22); while (x.measureText(nm).width > 560 && fs > 40) { fs -= 4; x.font = "900 " + fs + "px " + F; }
+    x.fillStyle = "#2b2b2b"; x.fillText(nm, 300, y + 95); x.fillStyle = "#3f9c7c"; x.font = "800 42px " + F; x.fillText(r.orin + "-o'rin · " + r.pts + " ball" + (r.insta ? " · @" + r.insta : ""), 300, y + 155, 620); x.textAlign = "center"; });
   x.fillStyle = "#2b2b2b"; x.font = "800 46px " + F; x.fillText("Tabriklaymiz! 💛", 540, 1650);
   x.fillStyle = "#3f9c7c"; x.beginPath(); x.roundRect ? x.roundRect(170, 1720, 740, 100, 50) : x.rect(170, 1720, 740, 100); x.fill();
   x.fillStyle = "#fff"; x.font = "900 40px " + F; x.fillText("Siz ham qo'shiling · havola profilda", 540, 1784);
@@ -595,7 +595,7 @@ function igCard(ig) {
   const W = [...new Set(ig.map((r) => r.hafta))];
   const RZ = (r) => r.rozi === true ? `<span class="badge bd-ok">rozi</span>` : r.rozi === false ? `<span class="badge bd-rad">rozi emas</span>` : `<span class="badge bd-tekshir">javob kutilmoqda</span>`;
   return `<div class="card"><h3>👑 Haftaning top-3 · Instagram</h3><div class="sub">Stories rasmiga faqat rozi bo'lganlar tushadi.</div>${W.map((w) => { const L = ig.filter((r) => r.hafta === w), ok = L.filter((r) => r.rozi === true);
-    return `<div style="margin-top:12px"><b>${esc(w)} haftasi</b><div class="tw"><table style="margin-top:6px"><thead><tr><th>O'rin</th><th>Ism</th><th class="n">Ball</th><th>Rozilik</th></tr></thead><tbody>${L.map((r) => `<tr><td>${r.orin}</td><td>${esc(r.ism || "?")}</td><td class="n">${r.pts}</td><td>${RZ(r)}</td></tr>`).join("")}</tbody></table></div>${ok.length ? `<button class="btn" data-igs="${esc(w)}" style="margin-top:8px">🖼 Stories rasmini yuklab olish (${ok.length} kishi)</button>` : ""}</div>`; }).join("")}</div>`;
+    return `<div style="margin-top:12px"><b>${esc(w)} haftasi</b><div class="tw"><table style="margin-top:6px"><thead><tr><th>O'rin</th><th>Ism</th><th>Tabrikdagi ism</th><th>Instagram</th><th class="n">Ball</th><th>Rozilik</th></tr></thead><tbody>${L.map((r) => `<tr><td>${r.orin}</td><td>${esc(r.ism || "?")}</td><td>${r.ism_k ? esc(r.ism_k) : r.rozi ? '<span class="sub">kutilmoqda</span>' : "-"}</td><td>${r.insta ? `<a href="https://instagram.com/${encodeURIComponent(r.insta)}" target="_blank" rel="noopener">@${esc(r.insta)}</a>` : r.rozi && r.bosqich ? '<span class="sub">kutilmoqda</span>' : "-"}</td><td class="n">${r.pts}</td><td>${RZ(r)}</td></tr>`).join("")}</tbody></table></div>${ok.length ? `<button class="btn" data-igs="${esc(w)}" style="margin-top:8px">🖼 Stories rasmini yuklab olish (${ok.length} kishi)</button>` : ""}${ok.some((r) => r.insta) ? `<div class="sub" style="margin-top:6px">Belgilash uchun: ${ok.filter((r) => r.insta).map((r) => "@" + esc(r.insta)).join(" ")} (Instagram stories'da «Mention» stikeri bilan qo'shing)</div>` : ""}</div>`; }).join("")}</div>`;
 }
 PAGES.jamiyat = async function (M) {
   const d = await api("jamiyat"), s = d.stat, yash = d.shikoyat.filter((r) => r.holat === "yashir").length;
